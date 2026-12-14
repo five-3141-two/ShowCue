@@ -154,3 +154,217 @@ func testMarkerDocumentStoreSaveAndLoad() throws {
     #expect(loadedDocument == document)
     #expect(loadedDocument.markers[0].timeText == "00:02:05,500")
 }
+
+
+@Test
+func testMarkerCollectionSortsMarkers() {
+    let first = Marker(timeMilliseconds: 1_000)
+    let second = Marker(timeMilliseconds: 3_000)
+    let third = Marker(timeMilliseconds: 2_000)
+
+    let collection = MarkerCollection(
+        markers: [first, second, third]
+    )
+
+    #expect(collection.markers.map(\.timeMilliseconds) == [
+        1_000, 2_000, 3_000
+    ])
+}
+
+@Test
+func testMarkerCollectionAddsMarkers() {
+    var collection = MarkerCollection()
+
+    let marker = Marker(timeMilliseconds: 2_000)
+    collection.add(marker)
+
+    #expect(collection.markers.count == 1)
+    #expect(collection.markers.first?.id == marker.id)
+}
+
+@Test
+func testMarkerCollectionPreventsDuplicateIDs() {
+    var collection = MarkerCollection()
+
+    let markerID = UUID()
+    let first = Marker(id: markerID, timeMilliseconds: 1_000)
+    let duplicate = Marker(id: markerID, timeMilliseconds: 2_000)
+
+    collection.add(first)
+    collection.add(duplicate)
+
+    #expect(collection.markers.count == 1)
+    #expect(collection.markers[0].timeMilliseconds == 1_000)
+}
+
+@Test
+func testMarkerCollectionRemovesAndNavigates() {
+    let first = Marker(timeMilliseconds: 1_000)
+    let second = Marker(timeMilliseconds: 2_000)
+    let third = Marker(timeMilliseconds: 3_000)
+
+    var collection = MarkerCollection(
+        markers: [first, second, third]
+    )
+
+    #expect(collection.nextMarker(after: 1_000)?.id == second.id)
+    #expect(collection.previousMarker(before: 3_000)?.id == second.id)
+
+    let removed = collection.remove(id: second.id)
+
+    #expect(removed?.id == second.id)
+    #expect(collection.markers.count == 2)
+    #expect(collection.nextMarker(after: 1_000)?.id == third.id)
+}
+
+
+@Test
+func testMarkerCollectionUpdatesMarker() {
+    let marker = Marker(
+        timeMilliseconds: 1_000,
+        name: "Alte Szene"
+    )
+
+    var collection = MarkerCollection(markers: [marker])
+
+    let updatedMarker = Marker(
+        id: marker.id,
+        timeMilliseconds: 2_000,
+        name: "Neue Szene",
+        description: "Aktualisierte Beschreibung"
+    )
+
+    let success = collection.update(updatedMarker)
+
+    #expect(success)
+    #expect(collection.markers.count == 1)
+    #expect(collection.markers[0].id == marker.id)
+    #expect(collection.markers[0].timeMilliseconds == 2_000)
+    #expect(collection.markers[0].name == "Neue Szene")
+    #expect(
+        collection.markers[0].description ==
+        "Aktualisierte Beschreibung"
+    )
+}
+
+@Test
+func testMarkerCollectionMovesMarkerAndResorts() {
+    let first = Marker(timeMilliseconds: 1_000)
+    let second = Marker(timeMilliseconds: 2_000)
+    let third = Marker(timeMilliseconds: 3_000)
+
+    var collection = MarkerCollection(
+        markers: [first, second, third]
+    )
+
+    let success = collection.move(
+        id: third.id,
+        to: 500
+    )
+
+    #expect(success)
+    #expect(collection.markers.map(\.timeMilliseconds) == [
+        500, 1_000, 2_000
+    ])
+    #expect(collection.markers[0].id == third.id)
+}
+
+@Test
+func testPlaybackMonitorDetectsLateMarkerPosition() {
+    let marker = Marker(timeMilliseconds: 5_500)
+    var monitor = MarkerPlaybackMonitor(
+        initialPositionMilliseconds: 5_499
+    )
+
+    let action = monitor.update(
+        positionMilliseconds: 5_501,
+        markers: [marker]
+    )
+
+    #expect(action == .seek(toMilliseconds: 5_500))
+    #expect(monitor.phase == .seekingToMarker)
+}
+
+@Test
+func testPlaybackMonitorWaitsForSeekBeforePausing() {
+    let marker = Marker(timeMilliseconds: 5_500)
+    var monitor = MarkerPlaybackMonitor(
+        initialPositionMilliseconds: 5_000
+    )
+
+    let action = monitor.update(
+        positionMilliseconds: 6_000,
+        markers: [marker]
+    )
+
+    #expect(action == .seek(toMilliseconds: 5_500))
+
+    let pauseAction = monitor.seekDidComplete()
+
+    #expect(pauseAction == .pause)
+    #expect(monitor.phase == .pausingAtMarker)
+}
+
+@Test
+func testPlaybackMonitorIgnoresUpdatesDuringMarkerPause() {
+    let first = Marker(timeMilliseconds: 5_500)
+    let second = Marker(timeMilliseconds: 5_800)
+
+    var monitor = MarkerPlaybackMonitor(
+        initialPositionMilliseconds: 5_000
+    )
+
+    _ = monitor.update(
+        positionMilliseconds: 6_000,
+        markers: [first, second]
+    )
+
+    // A delayed position update must not trigger another marker.
+    let action = monitor.update(
+        positionMilliseconds: 6_500,
+        markers: [first, second]
+    )
+
+    #expect(action == nil)
+
+    _ = monitor.seekDidComplete()
+
+    let anotherAction = monitor.update(
+        positionMilliseconds: 6_700,
+        markers: [first, second]
+    )
+
+    #expect(anotherAction == nil)
+    #expect(monitor.phase == .pausingAtMarker)
+}
+
+@Test
+func testPlaybackMonitorResumesAfterMarkerPause() {
+    let first = Marker(timeMilliseconds: 5_500)
+    let second = Marker(timeMilliseconds: 6_000)
+
+    var monitor = MarkerPlaybackMonitor(
+        initialPositionMilliseconds: 5_000
+    )
+
+    _ = monitor.update(
+        positionMilliseconds: 5_700,
+        markers: [first, second]
+    )
+
+    _ = monitor.seekDidComplete()
+    monitor.pauseDidComplete()
+
+    #expect(monitor.phase == .pausedAtMarker)
+
+    monitor.resume()
+
+    #expect(monitor.phase == .monitoring)
+
+    let action = monitor.update(
+        positionMilliseconds: 6_100,
+        markers: [first, second]
+    )
+
+    #expect(action == .seek(toMilliseconds: 6_000))
+}
