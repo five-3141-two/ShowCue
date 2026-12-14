@@ -1,0 +1,24 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Swift / Xcode
+.build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# Build outputs
+Build/
+
+# Temporary files
+*.tmp
+*.log
+*.swp
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
