@@ -1,24 +1,42 @@
+
 # macOS
 .DS_Store
 .AppleDouble
 .LSOverride
 
-# Swift / Xcode
+# Swift / Swift Package Manager
 .build/
+.swiftpm/
+Packages/
+# Package.resolved
+
+# Xcode
 DerivedData/
 *.xcuserstate
 xcuserdata/
 *.xcworkspace/xcuserdata/
+*.xccheckout
+*.moved-aside
+*.hmap
 
 # Build outputs
 Build/
+build/
 
 # Temporary files
 *.tmp
 *.log
 *.swp
+*.bak
 
 # Secrets and local configuration
 .env
 .env.*
 !.env.example
+
+# User-specific Xcode schemes
+# *.xcscheme
+
+# Crash reports
+*.crash
+*.ips
