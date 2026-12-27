@@ -23,9 +23,16 @@ eigentliche Videodarstellung von der Bedienung trennen.
 ShowCue besteht im Kern aus zwei getrennten Fenstern:
 
 -   **Video-Fenster:** zeigt das Videobild und einen minimalistischen
-    Statusindikator.
+    Statusindikator. Videoausgabe und Rendering bleiben native
+    Anwendungskomponenten.
 -   **Controller-Fenster:** bietet Mediensteuerung, Marker-Navigation,
-    Zeitinformationen und eine visuelle Timeline.
+    Zeitinformationen und eine visuelle Timeline. Die Controller-UI wird
+    mit HTML, CSS und TypeScript in einer nativen System-WebView
+    dargestellt.
+
+ShowCue bleibt eine native Desktop-Anwendung und ist keine reine
+Web-Anwendung. Die Webtechnologie wird gezielt für die Controller-UI
+eingesetzt.
 
 Beide Fenster können unabhängig positioniert werden. Dadurch lässt sich
 ShowCue sowohl mit mehreren Monitoren -- beispielsweise Video auf dem
@@ -80,11 +87,9 @@ Beschriftungen, Größen, Sichtbarkeit und Anordnung der Bedienelemente
 sowie Status- und Hinweisanzeigen.
 
 Themes sollen extern bearbeitbar und ohne Neukompilierung austauschbar
-sein. CSS ist dabei als vertrautes Format zur Beschreibung von
-Gestaltungsregeln vorgesehen. Es wird jedoch **keine HTML-Oberfläche**
-geben: Die Anwendung bleibt nativ und verwendet auf jeder Plattform
-deren native UI-Technologien. Eine eigene, schlanke Theme-Engine
-interpretiert dafür eine klar begrenzte CSS-Teilmenge.
+sein. CSS gestaltet die WebView-basierte Controller-UI; Themes können
+CSS-Variablen, definierte Komponentenstile und Assets verwenden. Die
+Videoausgabe, der Core und die Wiedergabesteuerung bleiben nativ.
 
 ## 6. Plattformen und technische Grundlage
 
@@ -92,15 +97,35 @@ Die Entwicklung beginnt mit macOS 15 und neuer auf
 Apple-Silicon-Systemen. Intel-Macs sind nicht vorgesehen. Linux ist die
 nächste große Plattformstufe; Windows kann später evaluiert werden.
 
-Die Anwendung wird in Swift entwickelt. Für die Medienwiedergabe sind
-mpv/libmpv und FFmpeg vorgesehen. Die endgültige Rendering-Lösung für
-macOS wird erst nach praktischen Prototyp- und Kompatibilitätstests
-festgelegt.
+Der native Anwendungskern und die macOS-Integration werden zunächst in
+Swift entwickelt. Die Controller-Oberfläche wird mit TypeScript, HTML
+und CSS umgesetzt und auf macOS in WKWebView gehostet. Für die
+Medienwiedergabe sind mpv/libmpv und FFmpeg vorgesehen. Die endgültige
+Rendering-Lösung für macOS wird erst nach praktischen Prototyp- und
+Kompatibilitätstests festgelegt.
 
-Ein wesentliches Architekturziel ist die Trennung von
-plattformunabhängiger Anwendungslogik, Wiedergabe-Engine, Rendering und
-nativer Oberfläche. Dadurch soll die spätere Portierung auf weitere
-Plattformen erleichtert werden.
+Ein wesentliches Architekturziel ist die Trennung von Controller-UI,
+Controller API, plattformunabhängiger Anwendungslogik,
+Wiedergabe-Engine, Rendering und nativer Plattformintegration. Die
+Controller API wird so gestaltet, dass die lokale WebView ein Client
+ist und später prinzipiell auch externe Clients dieselbe Schnittstelle
+verwenden könnten.
+
+Die gleiche Controller-Oberfläche könnte zu einem späteren Zeitpunkt
+auch in einem Browser auf einem iPad, Tablet oder Smartphone laufen.
+ShowCue Core, Wiedergabe und Rendering würden dabei weiterhin auf dem
+Mac ausgeführt; das externe Gerät wäre lediglich ein zusätzlicher
+Controller-Client über das Netzwerk. Diese Fernsteuerung ist eine
+offengehaltene Erweiterungsmöglichkeit und noch keine zugesagte Funktion
+der ersten Version. Eine Umsetzung würde eine abgesicherte,
+authentifizierte Netzwerk-API mit expliziter Freigabe erfordern. Auch die
+lokale WebView-Kommunikation soll auf die benötigten Funktionen begrenzt
+bleiben; Eingaben werden an der nativen Schnittstelle validiert.
+
+Für spätere Plattformen werden native WebView-Hosts benötigt. Linux
+bleibt die nächste mögliche Plattformstufe; die konkrete WebView- und
+Systemintegration ist dort noch festzulegen. Windows kann später
+evaluiert werden. ShowCue soll keine eigene Browser-Engine mitliefern.
 
 ## 7. Open Source
 
@@ -124,9 +149,10 @@ Marker-Datenmodelle, JSON-Speicherung, Marker-Verwaltung und einen
 ersten Playback-Monitor. Zum letzten bestätigten Stand waren 17
 Core-Tests erfolgreich.
 
-Die native Player-Oberfläche, die eigentliche mpv-Integration, das
-Rendering, die Timeline, der Marker-Editor und die Theme-Engine sind
-noch nicht als fertig implementiert bestätigt. Die nächsten Schritte
+Die native Anwendungshülle, die WebView-Integration, die
+TypeScript-Controller-UI, die Controller API, die eigentliche
+mpv-Integration, das Rendering, die Timeline, der Marker-Editor und die
+Theme-Integration sind noch nicht als fertig implementiert bestätigt. Die nächsten Schritte
 konzentrieren sich auf den Abgleich und Ausbau des Core, die
 Playback-Schnittstelle, die mpv-Anbindung und einen Rendering-Prototyp.
 
