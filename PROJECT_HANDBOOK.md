@@ -1,864 +1,583 @@
-# ShowCue -- Zentrales Projekthandbuch
+# ShowCue — Central Project Handbook
 
-**Projekt:** ShowCue\
-**Produktbeschreibung:** Professional Slideshow-Based Multimedia Player\
-**Dokumenttyp:** Internes Projekthandbuch / verbindliche
-Arbeitsgrundlage\
-**Dokumentenstand:** 17. Dezember 2026\
-**Status:** Arbeitsdokument; Implementierungsstände müssen anhand des
-aktuellen Repositorys verifiziert werden.
+**Project:** ShowCue
+**Product description:** Professional Slideshow-Based Multimedia Player
+**Document type:** Internal project handbook / binding working basis
+**Document status:** 29 December 2026
+**Status:** Working document. Implementation status must be verified against the current repository.
 
-------------------------------------------------------------------------
+---
 
-## 1. Zweck und Geltungsbereich
+## 1. Purpose and Scope
 
-Dieses Handbuch ist die zentrale, ausführliche Arbeitsgrundlage für die
-Konzeption und Entwicklung von ShowCue. Es bündelt Produktziele,
-verbindliche Entscheidungen, technische Leitlinien, Daten- und
-Bedienkonzepte, Implementierungsstand, offene Fragen und die empfohlene
-Reihenfolge der nächsten Arbeiten.
+This handbook is the central, detailed working basis for ShowCue's conception and development. It combines product goals, binding decisions, technical guidelines, data and interaction concepts, implementation status, open questions, and the recommended order of future work.
 
-Es richtet sich an Entwicklerinnen und Entwickler sowie an neue
-ChatGPT-Arbeitskontexte, die die Entwicklung fortsetzen sollen.
+It is intended for developers and new work sessions continuing the project.
 
-**Rangfolge bei Widersprüchen:**
+**Order of precedence when sources conflict:**
 
-1.  Aktueller Quellcode und erfolgreich ausgeführte Tests beschreiben
-    den tatsächlichen Implementierungsstand.
-2.  Dieses Handbuch hält die zuletzt dokumentierten
-    Projektentscheidungen und Anforderungen fest.
-3.  Das separate Concept Paper ist eine bewusst verkürzte Einführung und
-    ersetzt dieses Handbuch nicht.
-4.  Ältere Chatverläufe und frühere Dokumentfassungen sind nur
-    ergänzende Historie.
+1. Current source code and successfully executed tests describe the actual implementation status.
+2. This handbook records the latest documented project decisions and requirements.
+3. [CONCEPT_PAPER.md](CONCEPT_PAPER.md) is deliberately a concise introduction and does not replace this handbook.
+4. Older chat histories and earlier document versions are supporting history only.
 
-Bei Widersprüchen zwischen Code und Dokumentation darf nicht
-stillschweigend angenommen werden, dass eine Seite korrekt ist.
-Abweichung feststellen, mit dem Projektverantwortlichen klären und
-danach Code bzw. Dokumentation angleichen.
+If code and documentation conflict, do not silently assume one side is correct. Record the discrepancy, clarify it with the project owner, and align code and documentation afterward.
 
-## 2. Statuskennzeichnungen
+### Related documents
 
-Alle Aussagen sind nach ihrem Reifegrad zu unterscheiden:
+- [CONCEPT_PAPER.md](CONCEPT_PAPER.md) — product introduction and overview.
+- [Documentation/ARCHITECTURE.md](Documentation/ARCHITECTURE.md) — target architecture and boundaries.
+- [Documentation/CONTROLLER_API.md](Documentation/CONTROLLER_API.md) — conceptual Controller API proposal.
+- [Documentation/LOCALIZATION.md](Documentation/LOCALIZATION.md) — localization architecture.
+- [Documentation/MPV_BACKWARD_FEASIBILITY.md](Documentation/MPV_BACKWARD_FEASIBILITY.md) — upstream reverse-playback evidence and spike scope.
+- [Documentation/DATA_FORMAT_MARKERS.md](Documentation/DATA_FORMAT_MARKERS.md) — marker document format.
+- [Documentation/OPEN_SOURCE_AND_DEPENDENCIES.md](Documentation/OPEN_SOURCE_AND_DEPENDENCIES.md) — licensing and dependency policy.
 
--   **ENTSCHEIDUNG** -- verbindlich festgelegt.
--   **IMPLEMENTIERT** -- im Quellcode vorhanden; nicht automatisch als
-    vollständig oder produktionsreif zu verstehen.
--   **GETESTET** -- durch einen konkret ausgeführten Test nachgewiesen.
-    Testumfang und Datum nennen.
--   **GEPLANT** -- fachlich vorgesehen, aber noch nicht umgesetzt.
--   **VORLÄUFIG** -- bevorzugte Richtung, die noch praktisch validiert
-    werden muss.
--   **OFFEN** -- noch keine Entscheidung getroffen.
--   **RISIKO** -- technische oder organisatorische Unsicherheit, die
-    aktiv untersucht werden muss.
+## 2. Status Labels
 
-Eine Idee wird nicht dadurch zur Entscheidung, dass sie mehrfach
-diskutiert wurde. Ebenso ist ein erfolgreicher Core-Test kein Nachweis
-für eine noch nicht vorhandene App- oder mpv-Integration.
+All statements are distinguished by maturity:
 
-## 3. Projektidentität und Leitbild
+- **Binding Decision** — approved and mandatory.
+- **Current Implementation** — present in source code; not automatically complete or production-ready.
+- **Tested** — demonstrated by a specific executed test. Name scope and date.
+- **Technical Proposal** — suggested design approach that is not approved.
+- **Technical Feasibility Finding** — evidence about technical capability, distinct from product intent.
+- **Open Decision** — no decision made yet.
+- **Risk** — technical or organizational uncertainty that must be investigated.
 
-### 3.1 Produktidee
+Repeated discussion does not turn an idea into a decision. A successful Core test does not demonstrate a missing application or mpv integration.
 
-ShowCue ist ein eigenständiger professioneller Multimedia-Player mit
-Schwerpunkt auf slideshow-basierter Wiedergabe und präziser Steuerung
-über zeitbasierte Marker.
+## 3. Project Identity and Guiding Principles
 
-Der Player ist für Präsentationen und vergleichbare Abläufe gedacht, bei
-denen ein Video nicht nur abgespielt, sondern durch definierte
-Haltepunkte und Sprechernotizen kontrolliert begleitet wird.
+### 3.1 Product Idea
 
-ShowCue soll nicht wie ein herkömmlicher Videoplayer mit ständig
-sichtbarer Bedienleiste funktionieren. Die Videoausgabe und die
-Bedienung werden bewusst getrennt.
+ShowCue is an independent professional multimedia player focused on slideshow-based playback and precise control through time-based markers.
 
-### 3.2 Leitlinien
+It serves presentations and comparable workflows in which a video is not merely played, but guided through defined pause points and speaker notes.
 
--   Eigenständige Anwendung, keine Abhängigkeit von IINA.
--   Zuverlässige Wiedergabe, insbesondere von MP4-Dateien.
--   Präzise und robuste Marker-Verarbeitung.
--   Klare Trennung von Videoausgabe und Controller.
--   Bedienbarkeit mit einem oder mehreren Monitoren.
--   Anpassbare Oberfläche und Statusanzeigen.
--   Plattformunabhängige Datenmodelle und Austauschformate.
--   Nachvollziehbare, reproduzierbare und lizenzkonforme Builds.
--   Open Source und ausdrücklich erwünschte Beiträge der Community.
+ShowCue does not behave like a conventional video player with a permanently visible control bar. Video output and control are deliberately separated.
 
-### 3.3 Nicht-Ziele der ersten Phase
+### 3.2 Guiding Principles
 
--   Linux und Windows müssen nicht bereits in der ersten macOS-Phase
-    produktionsreif sein.
--   Keine Übernahme des IINA-Interfaces.
--   Keine unkritische Übernahme sämtlicher mpv-Funktionen und
-    -Abhängigkeiten.
--   Kein vollständiger CSS-/Browser-Stack für die Oberfläche.
--   Noch keine endgültige Festlegung auf ein macOS-Rendering-Backend.
--   Noch keine endgültige Festlegung auf externe Marker-Importformate.
+- Independent application, not a dependency on IINA.
+- Reliable playback, especially of MP4 files.
+- Precise and robust marker processing.
+- Clear separation between video output and controller.
+- Usable with one or multiple monitors.
+- Customizable interface and status displays.
+- Platform-independent data models and exchange formats.
+- Traceable, reproducible, license-compliant builds.
+- Open source with community contributions explicitly welcome.
 
-## 4. Plattform- und Entwicklungsstrategie
+### 3.3 Non-Goals of the First Phase
 
-### 4.1 Plattform-Roadmap
+- Linux and Windows do not need to be production-ready during the first macOS phase.
+- Do not adopt the IINA interface.
+- Do not uncritically adopt all mpv features and dependencies.
+- Do not build a custom or bundled browser engine. The Controller UI intentionally uses Apple's system WKWebView.
+- No final macOS rendering backend has been chosen yet.
+- No final external marker import formats have been chosen yet.
 
-  Plattform   Status / Ziel
-  ----------- -----------------------------------
-  macOS       Erste und primäre Implementierung
-  Linux       Nächste große Plattformstufe
-  Windows     Optionale spätere Evaluierung
+## 4. Platform and Development Strategy
 
-**ENTSCHEIDUNG:** Zuerst macOS, danach Linux. Windows ist derzeit
-optional.
+### 4.1 Platform Roadmap
 
-### 4.2 macOS-Zielplattform
+| Platform | Status or goal |
+|---|---|
+| macOS | First and primary implementation |
+| Linux | Next major platform stage |
+| Windows | Optional later evaluation |
 
--   Mindestversion: **macOS 15**.
--   Zielarchitektur: **Apple Silicon / ARM64**.
--   Intel-Macs sind nicht vorgesehen.
--   Es gibt keine künstliche obere macOS-Versionsgrenze.
--   Neue macOS-Versionen müssen auf Kompatibilität getestet werden.
+**Binding Decision:** macOS first, then Linux. Windows is currently optional.
 
-Entwicklungs- und Testumgebung zum dokumentierten Stand:
+### 4.2 macOS Target Platform
 
--   Primäres Entwicklungssystem: macOS 15.7.7.
--   Zusätzliches Testsystem: Mac mini M6 mit macOS 27.
--   Xcode 26.3, Swift 6.2.4, macOS SDK 26.2.
--   Core-Package Deployment Target: macOS 15.
+- Minimum version: **macOS 15**.
+- Target architecture: **Apple Silicon / ARM64**.
+- Intel Macs are not planned.
+- There is no artificial upper macOS version limit.
+- New macOS versions must be tested for compatibility.
 
-Die konkrete lokale Umgebung ist bei jeder Übergabe anhand des Rechners
-und des Repositorys zu prüfen. Versionsangaben in diesem Abschnitt sind
-ein dokumentierter Snapshot, keine dauerhafte Vorgabe.
+Documented development and test environment snapshot:
 
-### 4.3 Kompatibilitätsgrundsatz
+- Primary development system: macOS 15.7.7.
+- Additional test system: Mac mini M6 with macOS 27.
+- Xcode 26.3, Swift 6.2.4, macOS SDK 26.2.
+- Core package deployment target: macOS 15.
 
-Ein neueres SDK darf verwendet werden, solange die Anwendung auf macOS
-15 lauffähig bleibt. Neuere APIs müssen durch Availability-Prüfungen
-abgesichert werden. macOS 15 ist die Mindestversions-Testbasis; macOS 27
-dient als zusätzliche Zukunfts- und Integrationstestplattform.
+Verify the local environment at each handoff using the actual machine and repository. These versions are a documented snapshot, not a permanent requirement.
 
-## 5. Architekturgrundsätze
+### 4.3 Compatibility Principle
 
-### 5.1 Schichtenmodell
+A newer SDK may be used provided the application runs on macOS 15. Newer APIs require availability checks. macOS 15 is the minimum test baseline; macOS 27 is an additional future and integration test platform.
 
-Die Anwendungslogik soll möglichst unabhängig von Betriebssystem,
-UI-Framework und Wiedergabe-Engine bleiben.
+## 5. Architectural Principles
 
-1.  **ShowCue Core**
-    -   Marker, Marker-Sammlungen und Markerlogik
-    -   Zeit- und Datenmodelle
-    -   Einstellungen
-    -   Theme-Modelle und Theme-Regeln
-    -   Import und Export
-2.  **ShowCue Playback Interface**
-    -   Engine-neutrale Schnittstelle für Mediensteuerung und
-        Wiedergabeereignisse
-    -   Keine mpv-spezifischen Typen in der Core-Logik
-3.  **mpv Adapter**
-    -   Übersetzung zwischen Playback Interface und libmpv
-    -   Verarbeitung asynchroner Kommandos, Eigenschaften und Ereignisse
-4.  **Plattformintegration**
-    -   macOS zunächst mit SwiftUI, AppKit und erforderlichen
-        System-APIs
-    -   später eigene native Integration für Linux und gegebenenfalls
-        Windows
-5.  **Rendering Backend**
-    -   Von der Wiedergabesteuerung getrennt
-    -   Austauschbar halten; endgültige macOS-Lösung ist offen
+### 5.1 Layer Model
 
-### 5.2 Technologiebasis
+Application logic must remain as independent as possible from operating system, UI framework, and playback engine.
 
-  Technologie             Rolle                     Status
-  ----------------------- ------------------------- -------------------------------
-  Swift                   Programmiersprache        Festgelegt
-  SwiftUI / AppKit        Native macOS-Oberfläche   Vorgesehen
-  Swift Package Manager   Core-Paket                Bereits verwendet
-  mpv / libmpv            Wiedergabe-Engine         Vorgesehen, Integration offen
-  FFmpeg                  Multimedia-Grundlage      Vorgesehen
-  libplacebo              Möglicher GPU-Pfad        Zu prüfen
+1. **ShowCue Core**
+   - Markers, marker collections, and marker rules.
+   - Time and data models.
+   - Settings.
+   - Theme models and theme rules.
+   - Import and export.
+   - Native Core owns playback-related application logic.
+2. **Controller API** — **Binding Decision**
+   - Clearly defined boundary through which the Controller UI communicates.
+   - Independent of internal Swift and mpv implementation details.
+   - Designed with future transport flexibility in mind.
+   - Local WKWebView Controller UI is a client.
+   - API versioning, schemas, event model, synchronization, correlation, error structure, transport, cancellation protocol, and remote-access mechanisms are **Technical Proposals** or **Open Decisions**.
+3. **Controller UI** — **Binding Decision**
+   - HTML, CSS, and TypeScript hosted in Apple's WKWebView on macOS.
+   - Must not access Core or mpv internals directly.
+4. **Playback integration and adapter** — **Technical Proposal / Open Decision**
+   - The precise integration architecture, module boundaries, and adapter placement are not approved.
+   - The playback technology direction is mpv/libmpv together with FFmpeg.
+   - A separately named **Playback Interface** may be described as a proposed target-architecture component. Its type design, module boundaries, packaging, location, and responsibilities are **Open Decisions**, not binding architecture.
+   - Regardless of interface structure, internal playback implementation must remain separated from Controller UI and Controller API.
+5. **Platform integration**
+   - macOS initially with SwiftUI, AppKit, WKWebView hosting, and required system APIs.
+   - Later native integration for Linux and possibly Windows.
+6. **Rendering backend**
+   - Separate from playback control.
+   - Keep replaceable; final macOS solution remains **Open Decision**.
 
-Die konkrete Bibliotheks- und Build-Konfiguration ist noch zu
-spezifizieren und praktisch zu testen.
+### 5.2 Technology Basis
 
-### 5.3 Rendering-Risiko
+| Technology | Role | Status |
+|---|---|---|
+| Swift | Native application language | Binding direction |
+| SwiftUI / AppKit | Native macOS UI | Planned |
+| Swift Package Manager | Core package | Current Implementation |
+| mpv / libmpv | Playback engine | Established technology direction; integration architecture open |
+| FFmpeg | Multimedia foundation | Established technology direction |
+| HTML / CSS / TypeScript | Controller UI | Binding Decision |
+| Apple WKWebView | Controller UI host | Binding Decision on macOS |
+| JSON language catalogs | Controller UI localization | Binding Decision |
+| libplacebo | Possible GPU path | To be evaluated |
 
-Die endgültige Einbettung von libmpv in eine native macOS-Oberfläche ist
-nicht entschieden.
+Exact library and build configuration remains to be specified and tested.
 
-Bisherige Recherchehinweise: - Die libmpv Render API dokumentiert unter
-anderem OpenGL. - Der macOS-OpenGL-Pfad ist mit CGL verbunden. - Apple
-hat OpenGL als veraltet eingestuft und empfiehlt Metal für neue
-Grafikentwicklung. - Ein natives Metal-Backend für die libmpv Render API
-war in den bisher geprüften offiziellen Unterlagen nicht dokumentiert. -
-`macvk` ist ein experimenteller Vulkan-Kontext für macOS und nicht
-gleichbedeutend mit einer nativen Metal-Render-API. - Klassische
-Fenstereinbettung und Vollbildverhalten müssen ebenfalls praktisch
-geprüft werden.
+### 5.3 Rendering Risk
 
-**VORLÄUFIGE VORGABE:** Noch keinen Renderer endgültig festlegen. Einen
-Prototyp auf macOS 15.7.7 bauen und auf macOS 27 gegenprüfen. Mindestens
-Wiedergabe, Größenänderung, Vollbild, Monitorwechsel, Hardware-Decoding
-und Stabilität testen.
+Embedding libmpv in a native macOS surface is not settled.
 
-Die Marker- und Anwendungslogik darf nicht von einer konkreten
-Renderer-Entscheidung abhängig werden.
+Earlier research notes: libmpv's render API documents OpenGL; macOS OpenGL uses CGL; Apple classifies OpenGL as deprecated and recommends Metal for new graphics work; a native Metal backend for libmpv's render API was not documented in previously reviewed official material; `macvk` is an experimental Vulkan context for macOS, not a native Metal render API. Window embedding and fullscreen behavior also require practical testing.
 
-## 6. mpv, FFmpeg und Open-Source-Abhängigkeiten
+**Technical Proposal:** Do not select a renderer yet. Build a prototype on macOS 15.7.7 and check it on macOS 27. Test playback, resizing, fullscreen, monitor changes, hardware decoding, and stability. Marker and application logic must not depend on the renderer choice.
 
-### 6.1 Grundsatz
+## 6. mpv, FFmpeg, and Open-Source Dependencies
 
-ShowCue verwendet ausschließlich Open-Source-Komponenten. Proprietäre
-oder nicht weiterverteilbare Komponenten dürfen nicht Bestandteil der
-Distribution werden.
+### 6.1 Principle
 
-Eine kompatible Grundversion von mpv und FFmpeg soll mit der Anwendung
-ausgeliefert werden. Optional soll die Anwendung neuere Versionen
-herunterladen und nach Prüfung verwenden können.
+ShowCue uses only open-source components. Proprietary or non-redistributable components may not be part of distribution.
 
-### 6.2 Build-Strategie
+A compatible baseline of mpv and FFmpeg is intended to ship with the application. The application may optionally download newer versions and use them after verification.
 
-Die vollständige Homebrew-Abhängigkeitsstruktur von mpv ist umfangreich.
-Deshalb soll nicht einfach der gesamte Homebrew-Build samt
-Abhängigkeiten gebündelt werden.
+### 6.2 Build Strategy
 
-Stattdessen: - mpv und FFmpeg aus festgelegten Quellständen bauen. - Nur
-tatsächlich benötigte Funktionen aktivieren. - Optionale Abhängigkeiten
-gezielt deaktivieren. - Quellrevisionen, Build-Optionen und lokale
-Änderungen dokumentieren. - Reproduzierbare Build-Schritte
-bereitstellen. - Lizenz- und Copyright-Hinweise mitliefern. - Keine
-FFmpeg-Builds mit `--enable-nonfree` verwenden.
+The complete Homebrew dependency tree of mpv is extensive and must not simply be bundled wholesale.
 
-mpv 0.42.0 wurde in einer früheren Recherche als Referenz betrachtet.
-Vor dem produktiven Pinning müssen Version, Quellrevision und
-Kompatibilität erneut geprüft werden.
+Instead:
 
-### 6.3 Vorläufige Funktionsauswahl
+- Build mpv and FFmpeg from pinned source revisions.
+- Enable only required features.
+- Disable optional dependencies deliberately.
+- Document source revisions, build options, and local changes.
+- Provide reproducible build steps.
+- Include license and copyright notices.
+- Never use FFmpeg builds with `--enable-nonfree`.
 
-  Komponente/Funktion   Einschätzung
-  --------------------- ------------------------------------
-  mpv / libmpv          Erforderlich
-  FFmpeg                Erforderlich
-  libplacebo            Für GPU-Pfad einplanen und prüfen
-  VideoToolbox          Hardware-Decoding auf macOS prüfen
-  Lua / LuaJIT          Zunächst nicht vorgesehen
-  JavaScript / MuJS     Zunächst nicht vorgesehen
-  VapourSynth           Zunächst nicht vorgesehen
-  yt-dlp                Zunächst nicht vorgesehen
-  Blu-ray/DVD           Zunächst nicht vorgesehen
-  libass / Untertitel   Offen
-  Netzwerk-Wiedergabe   Offen
+mpv 0.42.0 was considered as a reference in earlier research. Before production pinning, verify version, source revision, and compatibility again. See [Documentation/MPV_BACKWARD_FEASIBILITY.md](Documentation/MPV_BACKWARD_FEASIBILITY.md) for upstream source references and reverse-playback limitations.
 
-Die Liste ist vorläufig. Vor dem Deaktivieren von Funktionen sind
-Auswirkungen auf benötigte Formate und Wiedergabepfade zu prüfen.
+### 6.3 Preliminary Feature Selection
 
-### 6.4 Lizenzierung
+| Component or feature | Assessment |
+|---|---|
+| mpv / libmpv | Required |
+| FFmpeg | Required |
+| libplacebo | Plan for and evaluate GPU path |
+| VideoToolbox | Evaluate hardware decoding on macOS |
+| Lua / LuaJIT | Not initially planned |
+| JavaScript / MuJS | Not initially planned |
+| VapourSynth | Not initially planned |
+| yt-dlp | Not initially planned |
+| Blu-ray / DVD | Not initially planned |
+| libass / subtitles | Open Decision |
+| Network playback | Open Decision |
 
-**ENTSCHEIDUNG:** ShowCue steht unter **GNU GPL-3.0-or-later**. Für
-ShowCue selbst werden keine Lizenzgebühren erhoben. Forks, Änderungen
-und Weiterverbreitung sind im Rahmen der GPL ausdrücklich erwünscht.
+This list is preliminary. Check effects on required formats and playback paths before disabling features.
 
-Abhängigkeiten müssen mit der Projektlizenz vereinbar sein. Die
-tatsächlich verwendeten Quellbestandteile und transitiven Abhängigkeiten
-sind einzeln zu prüfen.
+### 6.4 Licensing
 
-Zu beachten: - mpv ist standardmäßig GPL-2.0-or-later; mit `-Dgpl=false`
-kann eine reduzierte Zusammenstellung ohne GPL-exklusive Bestandteile
-als LGPL-2.1-or-later gebaut werden. Die konkrete Build-Zusammenstellung
-ist entscheidend. - FFmpeg ist standardmäßig LGPL-2.1-or-later;
-aktivierte GPL-Komponenten ändern die Lizenzierung des Builds. -
-`--enable-nonfree` ist ausgeschlossen. - Lizenz jeder transitiven
-Abhängigkeit prüfen.
+**Binding Decision:** ShowCue is licensed under **GNU GPL-3.0-or-later**. No license fees are charged for ShowCue. Forks, modifications, and redistribution are welcome under the GPL.
 
-Für jede ausgelieferte Komponente dokumentieren: - Name und Version -
-Quellrepository und exakte Revision - Lizenz - Build-Optionen - lokale
-Änderungen - erforderliche Copyright- und Lizenztexte - bereitgestellte
-Quellcodes und Build-Anleitungen
+Dependencies must be compatible with the project license. Review actual source components and transitive dependencies individually.
 
-Die Datei `Documentation/OPEN_SOURCE_AND_DEPENDENCIES.md` ist hierfür
-maßgeblich und muss vor einer Distribution vervollständigt werden.
+- mpv is GPL-2.0-or-later by default; `-Dgpl=false` produces a reduced build without GPL-only components under LGPL-2.1-or-later. The concrete build configuration matters.
+- FFmpeg is LGPL-2.1-or-later by default; enabled GPL components change the build's license.
+- `--enable-nonfree` is excluded.
+- Check the license of every transitive dependency.
+
+For every distributed component document: name and version, source repository and exact revision, license, build options, local modifications, required copyright and license texts, and provided source/build instructions.
+
+[Documentation/OPEN_SOURCE_AND_DEPENDENCIES.md](Documentation/OPEN_SOURCE_AND_DEPENDENCIES.md) is authoritative for this policy and must be completed before distribution.
 
 ### 6.5 Updates
 
-Updates von mpv/FFmpeg sind optional. Version und Kompatibilität müssen
-vor Aktivierung geprüft werden. Eine vorherige funktionierende Version
-soll möglichst für Rollback erhalten bleiben. Aktivierung vorzugsweise
-sicher und nach Neustart.
+Updates to mpv/FFmpeg are optional. Verify version and compatibility before activation. Preserve a previously working version for rollback where possible. Activate preferably securely and after restart.
 
-## 7. Fenster- und Bedienkonzept
+## 7. Window and Control Concept
 
-### 7.1 Video-Fenster
+### 7.1 Video Window
 
-Das Video-Fenster zeigt: - das Videobild - einen minimalistischen
-Wiedergabestatus
+The video window shows the video image and a minimalist playback status indicator. It has no permanently visible conventional control bar.
 
-Es gibt keine dauerhaft sichtbare klassische Mediensteuerung im
-Video-Fenster.
+Status concept: green for playing, red for paused. Symbol, color, size, and position are configurable. Custom SVG symbols are intended where safe and reliable. Windowed and fullscreen modes, free positioning, and resizing are required. The mouse wheel must not accidentally change playback position.
 
-Statuskonzept: - Grün: Wiedergabe - Rot: Pause
+### 7.2 Controller Window
 
-Symbol, Farbe, Größe und Position sollen anpassbar sein. Eigene
-SVG-Symbole sind vorgesehen, sofern sicher und zuverlässig umsetzbar.
-Fenster- und Vollbildmodus sowie freie Positionierung und Größenänderung
-sind erforderlich. Das Mausrad darf nicht versehentlich die
-Wiedergabeposition verändern.
+**Binding Decision:** The Controller UI is rendered with HTML, CSS, and TypeScript in WKWebView.
 
-### 7.2 Controller-Fenster
+Planned controls include play, pause, stop; previous and next marker; fullscreen and window modes; current position and total duration; thumbnail timeline and marker display.
 
-Vorgesehene Steuerung: - Play, Pause, Stop - vorheriger und nächster
-Marker - Vollbild- und Fenstermodus - aktuelle Wiedergabeposition und
-Gesamtdauer - Thumbnail-Timeline und Marker-Anzeige
+Controls should be configurable in symbol, label, symbol color, background color, size, visibility, order, and position.
 
-Bedienelemente sollen hinsichtlich Symbol, Beschriftung, Symbolfarbe,
-Hintergrundfarbe, Größe, Sichtbarkeit und Reihenfolge/Position
-konfigurierbar sein.
+The Controller window can be positioned freely and optionally stay on top.
 
-Das Controller-Fenster ist frei positionierbar und kann optional immer
-im Vordergrund bleiben.
+### 7.3 Multiple Monitors
 
-### 7.3 Mehrere Monitore
+Preferred scenario: video on monitor 1, controller on monitor 2. Also support both windows on one monitor, fullscreen video with controller accessible, and saving/restoring positions and sizes.
 
-Bevorzugtes Szenario: Video auf Monitor 1, Controller auf Monitor 2.
+Fullscreen, Spaces, and multi-monitor behavior require practical macOS testing.
 
-Zusätzlich: - beide Fenster auf einem Monitor - Video im Vollbild,
-Controller bleibt erreichbar - Positionen und Größen speichern und
-wiederherstellen
+## 8. Playback and Resume
 
-Vollbild-, Spaces- und Multi-Monitor-Verhalten muss auf macOS praktisch
-getestet werden.
+The last playback position should be saved per video file.
 
-## 8. Wiedergabe und Wiederaufnahme
+On reopening, behavior depends on a setting: always ask, always start at the beginning, or always resume from the last position.
 
-Die letzte Wiedergabeposition soll pro Videodatei gespeichert werden
-können.
+When asking, show saved position and options to start at the beginning or resume. Saving position must be disableable.
 
-Beim erneuten Öffnen abhängig von der Einstellung: - immer fragen -
-immer am Anfang beginnen - immer an letzter Position fortsetzen
+Further planned settings: pause after opening; optionally open directly in fullscreen; prevent screen saver during playback; by default also prevent it while paused, optionally allow normal macOS behavior.
 
-Bei Nachfrage werden die gespeicherte Position und die Optionen „Am
-Anfang beginnen" bzw. „Fortsetzen" angezeigt. Das Speichern der Position
-muss abschaltbar sein.
+On macOS, an appropriate `IOPMAssertion` is intended and must be held and released according to playback state and settings.
 
-Weitere vorgesehene Einstellungen: - Datei beim Öffnen zunächst
-pausieren. - Optional beim Öffnen direkt Vollbild verwenden. -
-Bildschirmschoner während der Wiedergabe verhindern. - Standardmäßig
-auch während Pause verhindern; optional normales macOS-Verhalten
-zulassen.
+## 9. Marker System
 
-Für macOS ist eine passende IOPMAssertion vorgesehen. Sie muss abhängig
-von Wiedergabezustand und Einstellungen korrekt gehalten und freigegeben
-werden.
+### 9.1 Data Model and Storage
 
-## 9. Marker-System
+Markers are stored per video in a separate JSON file. See [Documentation/DATA_FORMAT_MARKERS.md](Documentation/DATA_FORMAT_MARKERS.md).
 
-### 9.1 Datenmodell und Speicherung
+**Current Implementation:** `Marker`, `MarkerVideoReference`, `MarkerDocument`, `MarkerDocumentStore`, and `MarkerCollection` exist.
 
-Marker werden pro Video in einer eigenen JSON-Datei gespeichert.
+A marker currently has a UUID, authoritative `timeMilliseconds`, optional name and description, and derived `timeText` in `hh:mm:ss,mmm`. `timeText` is generated from milliseconds and is not authoritative. Hours may exceed two digits. Negative marker times are rejected during decoding; the initializer currently clamps negative input to zero.
 
-Im dokumentierten Implementierungsstand vorhanden: - `Marker` -
-`MarkerVideoReference` - `MarkerDocument` - `MarkerDocumentStore` -
-`MarkerCollection`
+The document uses format identifier `ShowCueMarkers`, version number, video reference with filename/path, and marker list. Unknown formats and unsupported versions are rejected.
 
-Ein Marker besitzt derzeit: - UUID - `timeMilliseconds` als maßgebliche
-Zeitangabe - optionalen Namen - optionale Beschreibung - `timeText` als
-abgeleitete Darstellung `hh:mm:ss,mmm`
-
-`timeText` wird aus Millisekunden erzeugt und ist keine maßgebliche
-Datenquelle. Stunden dürfen mehr als zwei Stellen haben. Negative
-Markerzeiten werden abgewiesen.
-
-Das Dokument verwendet die Kennung `ShowCueMarkers`, eine
-Versionsnummer, eine Video-Referenz mit Dateiname/Pfad und eine
-Marker-Liste. Unbekannte Formate und nicht unterstützte Versionen werden
-abgewiesen.
-
-Absolute Pfade sind für plattformübergreifende Identität ungeeignet; die
-Videoidentifikation muss für portable Archive weiterentwickelt werden.
+Absolute paths are unsuitable for cross-platform identity; video identification must evolve for portable archives.
 
 ### 9.2 MarkerCollection
 
-Im dokumentierten Stand implementiert: - chronologische Sortierung -
-Hinzufügen und Entfernen per UUID - Navigation zum nächsten und
-vorherigen Marker - Aktualisieren und Verschieben
+**Current Implementation:** chronological sorting, add/remove by UUID, single next/previous navigation, update, and move.
 
-Bei identischen Zeitpositionen wird deterministisch über UUID sortiert.
-Automatisches Verschieben nachfolgender Marker im Editor ist noch nicht
-implementiert.
+Equal timestamps are currently accepted and sorted deterministically by UUID. This is current persistence behavior, not valid new marker data under the binding rules below. Legacy handling is an **Open Decision**.
+
+Automatic shifting of subsequent markers in the editor is not implemented.
 
 ### 9.3 MarkerPlaybackMonitor
 
-Ein plattformunabhängiger `MarkerPlaybackMonitor` wurde implementiert.
-Dokumentierte Phasen: - `monitoring` - `seekingToMarker` -
-`pausingAtMarker` - `pausedAtMarker`
+**Current Implementation:** a platform-independent `MarkerPlaybackMonitor` exists with phases `monitoring`, `seekingToMarker`, `pausingAtMarker`, and `pausedAtMarker`.
 
-Der Monitor erkennt einen überschrittenen Marker und fordert zunächst
-einen Seek an. Erst nach bestätigtem Seek-Abschluss wird Pause
-angefordert. Nach bestätigter Pause befindet er sich in
-`pausedAtMarker`.
+The monitor currently handles forward-increasing positions only. It selects the earliest marker in `(previousPosition, currentPosition]`, requests a seek, waits for seek confirmation, then requests pause. A pause is not considered complete before the seek is confirmed. It does not implement backward detection, speed modes, operation identity, cancellation, stale-confirmation rejection, or the full crossing rule below.
 
-Diese Trennung ist erforderlich, weil mpv asynchron arbeitet. Eine Pause
-darf nicht als abgeschlossen gelten, bevor der Seek bestätigt wurde.
+### 9.4 Marker Rules
 
-### 9.4 Verbindliche Marker-Regeln
+#### Validation for New or Modified Marker Data — Binding Decision
 
-  -----------------------------------------------------------------------
-  Situation                           Verhalten
-  ----------------------------------- -----------------------------------
-  Normale Wiedergabe                  Jeder Marker wird erkannt; am
-                                      Marker positionieren und pausieren
+- Playback position starts at `0 ms`; a marker at `0 ms` is invalid.
+- The earliest permitted marker position is `1,000 ms`. It may be configured upward, never below `1,000 ms`.
+- The minimum distance between markers is `500 ms`. It may be configured upward, never below `500 ms`.
+- Core enforces these constraints, not only the UI.
+- Equal timestamps are excluded from valid new or modified marker data.
+- A new marker violating minimum distance is automatically corrected forward or backward where a valid position exists.
+- Existing markers must never be silently moved when creating a marker.
+- If no valid position exists, rejection includes a meaningful reason.
 
-  Verzögerte Positionsmeldungen       Übersprungene Marker nicht
-                                      verlieren; ersten überquerten
-                                      Marker zuerst behandeln
+**Open Decision:** the exact deterministic auto-correction algorithm and tie-breaking. **Open Decision:** handling of legacy marker documents that violate these rules. Legacy data must not be assumed to migrate, be corrected, be rejected, be deleted, or be rewritten automatically.
 
-  Mehrere Marker in einem             Am ersten Marker anhalten; nach
-  Positionssprung                     Fortsetzung den nächsten erkennen
+#### Playback Marker Handling — Binding Decision
 
-  Manuelles Positionieren in Timeline Marker auf übersprungenem Weg
-                                      ignorieren; Überwachung ab neuer
-                                      Position fortsetzen
+- Normal playback runs at exactly `1x` and considers markers.
+- If one position update shows that multiple markers were crossed, select the first marker encountered in playback direction: earliest crossed marker chronologically during forward playback, latest during backward playback. Never skip it in favor of a later marker.
+- If playback has already passed the selected marker when crossing is detected, correct playback to that marker before or as part of the marker-triggered pause.
+- Later crossed markers remain detectable after correction and resume.
+- Marker handling during normal playback is symmetric in both directions; backward movement uses reverse chronological order.
+- If continuous backward playback at `1x` is implemented, it is normal playback with symmetric marker handling. Its technical implementation and feasibility remain conditional; direct backward marker navigation remains mandatory regardless.
+- Ordinary Fast Forward and Fast Backward completely ignore markers; no automatic detection or marker-triggered pause occurs.
+- Ordinary fast speeds are `2x`, `4x`, `8x`, and `16x` only.
+- Any supported speed above `1x` is Fast Forward in forward direction and Fast Backward in backward direction.
+- Marker-aware Fast Navigation is distinct from ordinary fast playback: it plays continuously through the media at the selected speed until the next marker in the current direction is reached, then pauses. It is not a direct seek.
+- Marker-aware Fast Navigation considers markers and is subject to the same crossing reliability. Forward supports `2x`, `4x`, `8x`; backward intends `2x`, `4x`, `8x` subject to technical feasibility.
+- Direct marker navigation is a seek operation, not continuous playback. It jumps to the first, second, or third next or previous marker and ignores intervening markers.
+- Direct marker navigation pauses at the destination by default. A setting controls pause behavior; default remains pause.
+- Continuous backward playback modes may be deferred if disproportionately complex or unreliable. This does not affect mandatory direct backward navigation.
+- Manual timeline seeking ignores markers on the skipped path and remains distinct from explicit marker navigation.
+- After a marker-triggered pause, playback behaves like an ordinary manually paused session.
 
-  Schnelles Vorwärtsspulen            Standardmäßig Marker ignorieren
+**Open Decision:** correction sequence details, direct-navigation boundary semantics, behavior when marker-aware navigation reaches media start/end without another marker, fallback behavior if continuous reverse modes are deferred, and settings persistence/validation above hard floors.
 
-  Schnelles Rückwärtsspulen           Standardmäßig Marker ignorieren
+### 9.5 Keyboard Assignments — Binding Decision
 
-  Rückkehr zur normalen               Normale Markerüberwachung
-  Geschwindigkeit                     reaktivieren
-  -----------------------------------------------------------------------
+The following table is the single authoritative assignment for marker navigation and marker-aware fast navigation. Former Marker-Skip defaults are superseded.
 
-Zwei getrennte Einstellungen: - „Marker beim schnellen Vorwärtsspulen
-berücksichtigen" - „Marker beim schnellen Rückwärtsspulen
-berücksichtigen"
+| Key | Mode | Speed | Behavior |
+|---|---|---:|---|
+| `1` | Direct marker navigation | — | Jump to next marker |
+| `2` | Direct marker navigation | — | Jump to second next marker |
+| `3` | Direct marker navigation | — | Jump to third next marker |
+| `Shift + 1` | Direct marker navigation | — | Jump to previous marker |
+| `Shift + 2` | Direct marker navigation | — | Jump to second previous marker |
+| `Shift + 3` | Direct marker navigation | — | Jump to third previous marker |
+| `4` | Marker-aware Fast Forward | 2x | Play continuously to next marker, then pause |
+| `5` | Marker-aware Fast Forward | 4x | Play continuously to next marker, then pause |
+| `6` | Marker-aware Fast Forward | 8x | Play continuously to next marker, then pause |
+| `Shift + 4` | Marker-aware Fast Backward | 2x | Intended: play continuously to previous marker, then pause |
+| `Shift + 5` | Marker-aware Fast Backward | 4x | Intended: play continuously to previous marker, then pause |
+| `Shift + 6` | Marker-aware Fast Backward | 8x | Intended: play continuously to previous marker, then pause |
 
-Beide standardmäßig deaktiviert. Rückwärtsreihenfolge und Verhalten bei
-aktivierter Option sind gesondert zu prüfen.
+No keyboard assignments are implemented.
 
-### 9.5 Asynchronität und Robustheit
+### 9.6 User-Command Interruption and Replacement — Binding Decision
 
-Der Core-Monitor ist noch keine vollständige mpv-Integration. Zu
-implementieren bzw. zu prüfen: - Timeouts und Fehler bei ausbleibenden
-Seek-/Pause-Bestätigungen - eindeutige Zuordnung von mpv-Ereignissen zu
-angeforderten Aktionen - Unterscheidung zwischen manuellem Seek,
-Geschwindigkeitsänderung und normaler Wiedergabe - Dateiende, Abbruch
-und Medienwechsel - konsistente Wiederherstellung nach Fehlern
+Any new key press or user command during active direct marker navigation or marker-aware Fast Navigation terminates that operation. Pending asynchronous transitions and marker actions from the previous operation must be cancelled or invalidated. The new command takes precedence and is processed by its own behavior. No delayed or stale action may execute after the new command takes effect.
 
-Eine beliebige Millisekundenposition garantiert nicht zwingend einen
-exakt darstellbaren Videoframe. Datenmodell und angeforderter
-Seek-Zeitpunkt bleiben präzise; die Darstellung hängt von Framegrenzen
-und Decoder-/Seek-Verhalten ab.
+This applies to both navigation families, both directions, and commands including play, pause, stop, manual timeline seek, another direct-navigation command, another marker-aware fast-navigation command, ordinary Fast Forward, and ordinary Fast Backward.
 
-### 9.6 Markertypen und Sprechernotizen
+**Current Implementation:** not implemented; the monitor has no operation identity or cancellation path. **Open Decision:** cancellation protocol, timeout policy, stale/duplicate confirmation handling, and adapter versus session responsibility.
 
-**GEPLANT / fachlich festgelegt:** Es gibt zwei Markertypen: -
-**Pause-Marker:** hält die Wiedergabe am Marker an. -
-**Hinweis-Marker:** zeigt eine Sprechernotiz, ohne die Wiedergabe
-anzuhalten.
+### 9.7 Asynchrony and Robustness
 
-Beide Typen dürfen eine Notiz besitzen. Ein Pause-Marker ohne Notiz
-ändert den aktuell angezeigten Hinweis nicht.
+The Core monitor is not a complete mpv integration. To implement or evaluate: timeouts and errors for missing seek/pause confirmations; unambiguous association of engine events with requested actions; distinction between manual seek, speed change, marker navigation, and normal playback; end-of-file, cancellation, and media change; consistent recovery.
 
-Notizen werden als Markdown gespeichert. Die Anzeige erfolgt
-standardmäßig im Controller; optional kann dieselbe Ansicht in einem
-separaten dritten Fenster erscheinen. Beide Ansichten spiegeln denselben
-Timeline-Zustand.
+**Technical Proposal:** operation generation/token handling may invalidate stale confirmations and delayed updates; exact design remains open.
 
-Notizansicht: - Aktueller Hinweis: Titel, Zeitmarke, Überschrift und aus
-Markdown gerenderte Details. - Nächster Hinweis: Titel, Zeitmarke und
-Überschrift; visuell vom aktuellen Hinweis getrennt.
+An arbitrary millisecond position does not guarantee an exactly displayable video frame. The data model and requested seek time remain precise; display depends on frame boundaries and decoder/seek behavior.
 
-Positionslogik: - Bei jeder Positionsänderung wird der aktuelle Hinweis
-anhand der neuen Timeline-Position neu bestimmt. - Aktuell ist der
-zeitlich letzte Marker an oder vor der Position, der eine Notiz enthält
--- unabhängig vom Markertyp. - Der nächste Hinweis ist der nächste
-Marker nach der Position, der eine Notiz enthält. - Marker ohne Notiz
-werden bei der Notizermittlung übersprungen. - Regulärer
-Wiedergabefortschritt: grüner Punkt. - Manuelle Timeline-Positionierung:
-orange Kennzeichnung des letzten gültigen Hinweises. Damit wird
-kenntlich, dass dessen Marker bereits überschritten sein kann. - Ein
-manueller Sprung über mehrere Hinweise zeigt den letzten Hinweis vor der
-Zielposition. - Ein Sprung vor den ersten Notiz-Marker zeigt keinen
-aktuellen Hinweis. - Anzeige bleibt stets an die Timeline-Position
-gebunden und wird nicht unabhängig festgehalten.
+### 9.8 Marker Types and Speaker Notes
 
-Die Wiedergabeintegration muss normalen Fortschritt und manuelles
-Positionieren unterscheiden. Die Notizermittlung ist positionsbasiert
-und darf nicht davon abhängen, ob beim Seek Marker-Ereignisse ausgelöst
-werden.
+**Planned product direction, not implemented:** two marker types exist: pause markers stop playback at the marker; hint markers show a speaker note without stopping playback. Both may contain a note; a pause marker without a note does not change the currently displayed hint.
 
-Datenmodell/Migration: - Markermodell um Typ und optionale Notizfelder
-erweitern. - Exakte Feldstruktur ist offen. - Bestehende Markerdateien
-müssen versioniert migriert werden. - Alte Marker sollen standardmäßig
-als Pause-Marker interpretiert werden, um bisheriges Verhalten zu
-erhalten. - Standardformatierungen, Farben, Symbole und Größen sind
-offen und sollen später vollständig über Themes konfigurierbar sein.
+Notes are stored as Markdown. Display defaults to the Controller; optionally the same view may appear in a separate third window. Both views mirror the same timeline state.
 
-Offene Detailfrage: Mehrere Notiz-Marker mit identischer Zeitposition
-benötigen eine explizite Tie-Break-Regel. Die bisherige UUID-Sortierung
-ist deterministisch, aber ihre fachliche Bedeutung für die Notizanzeige
-ist noch nicht festgelegt.
+Note view: current hint includes title, timestamp, heading, and Markdown details; next hint includes title, timestamp, and heading, visually distinct from current.
 
-## 10. Marker-Verwaltung / Editor
+Position logic: recompute the current hint for every position change. Currently the current hint is the last marker at or before the position that has a note, regardless of marker type. The next hint is the next marker after the position with a note. Markers without notes are ignored for hint resolution. Normal playback progress uses a green dot; manual timeline positioning uses orange marking of the last valid hint. Jumping past multiple hints shows the last hint before the target; jumping before the first note marker shows no current hint. Display stays bound to timeline position and is not held independently.
 
-Ein eigenständiger Marker-Manager ist vorgesehen, der Markerdateien auch
-unabhängig vom Player bearbeiten kann.
+Playback integration must distinguish normal progress from manual positioning. Hint resolution is position-based and must not depend on marker events emitted during a seek.
 
-Geplante Funktionen: - Marker importieren - Marker anzeigen und
-auswählen - Marker zeitlich verschieben - nachfolgende Marker optional
-um dieselbe Zeitdifferenz verschieben - Marker hinzufügen und löschen -
-Änderungen speichern - möglichst Undo/Redo
+Data model and migration: extend model with type and optional note fields; exact structure is **Open Decision**. For that future marker-type and note extension, existing marker files require versioned migration; old markers should become pause markers by default to preserve behavior. This is separate from the **Open Decision** on legacy documents that violate the minimum-position and minimum-distance constraints. Default formatting, colors, symbols, and sizes are open and intended to be theme-configurable.
 
-Externe Importformate sind offen.
+**Open Decision:** tie-breaking for multiple note markers at identical timestamps. Existing UUID ordering is deterministic, but its semantic meaning for note display is undefined; new valid marker data excludes equal timestamps.
 
-## 11. Thumbnail-Timeline
+## 10. Marker Management and Editor
 
-Geplant ist eine Timeline mit zeitlich korrekt positionierten
-Vorschaubildern: - aktuelle Position als vertikale Linie - automatisches
-Scrollen, damit die aktuelle Position sichtbar bleibt - Marker auf der
-Timeline anzeigen - in der ersten Ausbaustufe keine Bedienung durch
-Anklicken - konfigurierbares Thumbnail-Intervall, auch in
-Zehntelsekunden (z. B. 0,1 / 0,5 / 1 / 2,5 / 5 / 10 Sekunden)
+A standalone marker manager is planned to edit marker files independently of playback.
 
-Offen: - Thumbnail-Erzeugung - Cache-Strategie und Speicherlimit -
-Cache-Bereinigung - Verhalten bei sehr langen Videos und hoher
-Thumbnail-Dichte
+Planned features: import markers, display/select markers, shift marker times, optionally shift following markers by the same difference, add/delete markers, save changes, and preferably undo/redo.
 
-## 12. Themes und CSS-Theme-Format
+External import formats remain open.
 
-### 12.1 Grundkonzept
+## 11. Thumbnail Timeline
 
-Themes werden als JSON-Metadaten mit zugehörigen Assets verwaltet. Sie
-sollen ohne Neukompilierung bearbeitet und ausgetauscht werden können.
+A timeline with temporally accurate thumbnails is planned: current position as a vertical line, automatic scrolling to keep it visible, markers shown on the timeline, no click interaction in the first stage, and configurable thumbnail intervals including tenths of a second (for example 0.1 / 0.5 / 1 / 2.5 / 5 / 10 seconds).
 
-Anpassbar: - Mediensteuerungs-Icons und Beschriftungen - Symbol- und
-Hintergrundfarben - Größen, Sichtbarkeit, Reihenfolge und Position -
-Wiedergabestatus im Video-Fenster - Notizansicht und ihre
-Symbole/Farben - optional eigene SVG-Assets, sofern sicher und
-zuverlässig unterstützt
+**Open Decisions:** thumbnail generation, cache strategy and memory limit, cache cleanup, and behavior for very long videos or high thumbnail density.
 
-Feather Icons wurden als möglicher Ausgangspunkt genannt; keine
-endgültige Entscheidung.
+## 12. Themes
 
-### 12.2 CSS ist Designbeschreibung, nicht UI-Technologie
+### 12.1 Concept
 
-**ENTSCHEIDUNG:** CSS dient ausschließlich als externes Format zur
-Beschreibung von Gestaltungseigenschaften. Es gibt keine
-HTML-Oberfläche, keinen WebView und keinen Browser-Rendering-Stack. Die
-Anwendung bleibt nativ (macOS: SwiftUI/AppKit; spätere Plattformen:
-jeweilige native UI).
+Themes are managed as JSON metadata with assets. They should be editable and exchangeable without recompilation.
 
-Eine eigene schlanke Theme-Engine interpretiert eine dokumentierte,
-begrenzte CSS-Teilmenge und übergibt Werte über eine
-plattformunabhängige Theme-Schnittstelle an native Komponenten.
+Configurable: control icons and labels; symbol and background colors; sizes, visibility, order, and position; video-window status indicator; note view and its symbols/colors; optional custom SVG assets where safe and reliable.
 
-Vorgesehene Teilmenge: - CSS Custom Properties - Farben -
-Schriftfamilien und Schriftgrößen - Abstände und Innenabstände - Rahmen
-und Eckenradien - Größen und Sichtbarkeit - definierte Komponenten- und
-Zustandsregeln - einfache, klar begrenzte Selektoren
+Feather Icons were mentioned as a possible starting point; no final decision.
 
-Kein vollständiger CSS-Browser und keine vollständige CSS-Layout- oder
-Selektorimplementierung. Ungültige oder nicht unterstützte Eigenschaften
-sollen erkannt und nachvollziehbar gemeldet werden.
+### 12.2 Styling and UI Technology
 
-Die konkrete Aufteilung zwischen `theme.json`, CSS-Dateien und Assets
-sowie die Grammatik, Selektoren und Fehlerbehandlung sind offen.
-Standarddesign und Defaultwerte werden später festgelegt.
+**Binding Decision:** The Controller UI is HTML, CSS, and TypeScript inside WKWebView. Web CSS is therefore a legitimate presentation mechanism inside that UI.
 
-## 13. Marker-Skip-Funktion
+**Open Decision:** how theme data applies across WKWebView Controller UI and native surfaces such as the video-window indicator or optional note window. A shared theme schema, native theme mechanism, CSS subset or variables, asset handling, grammar, selectors, error reporting, default styles, and default values remain to be designed. Do not assume a complete CSS browser for native surfaces or a bundled browser engine.
 
-**GEPLANT, ausdrücklich noch nicht implementieren.**
+## 13. Marker-Skip
 
--   Frei belegbare Tasten zum Überspringen der nächsten X erreichten
-    Marker.
--   Standardbelegung: `1` bis `5`.
--   Tastendruck startet Wiedergabe und aktiviert Skip für X Marker.
--   Es werden Marker gezählt, keine Sekunden.
--   Nach X übersprungenen Markern pausiert der nächste Marker wieder
-    normal.
+**Open Decision — not implemented and not approved for implementation.**
 
-Beispiel: Taste `3` überspringt die nächsten drei Marker; der vierte
-Marker pausiert.
+The former plan proposed keyboard shortcuts with defaults `1`–`5`. Those assignments are superseded and invalid. Marker-Skip remains separate from direct marker navigation and marker-aware Fast Navigation and must not be silently removed, merged into another mode, or given guessed shortcuts.
 
-Statusanzeige im Video-Fenster: - vor dem ersten erreichten Marker: N
-volle orange Punkte - beim ersten erreichten Marker: Ring für den
-erreichten Marker plus verbleibende Punkte - Beispiel: `● ● ●` → `◉ ● ●`
-→ `◉ ●` → `◉` - nach Abschluss wieder normaler grüner Wiedergabestatus
+Technical assessment points from the old concept, not confirmed requirements: freely assignable keys to skip the next X encountered markers; key press starts playback and activates skipping; markers rather than seconds are counted; after X skipped markers the next pauses normally; status indicator in the video window tied to actual marker events rather than time intervals or position differences.
 
-Symbol, Form, Farbe, Größe und Position konfigurierbar. Die Funktion
-muss an tatsächliche Marker-Ereignisse gekoppelt sein, nicht an
-Zeitintervalle oder bloße Positionsdifferenzen.
+**Open Decisions:** whether Marker-Skip remains a separate feature; its scope and workflow; interaction with new navigation modes; status/progress indication; future non-conflicting shortcuts.
 
-## 14. Plattformübergreifender Import und Export
+## 14. Cross-Platform Import and Export
 
-Ein versioniertes, plattformunabhängiges ShowCue-Archiv im ZIP-Format
-ist vorgesehen.
+A versioned, platform-independent ShowCue archive in ZIP format is planned.
 
-Möglicher Inhalt: - Manifest - Marker - portable Einstellungen - Themes
-und Theme-Assets - Metadaten
+Possible content: manifest, markers, portable settings, themes and assets, metadata.
 
-Anforderungen: - keine plattformabhängigen absoluten Pfade als portable
-Identität - OS-spezifische Fensterpositionen und Integrationsdaten
-getrennt speichern - beim Import solche Daten ignorieren oder durch
-Standardwerte ersetzen - Importvorschau mit Ergänzungen und
-Überschreibungen - versionierte Datenformate und Migrationen -
-Konfliktbehandlung und Sicherung bestehender Daten
+Requirements: no platform-dependent absolute paths as portable identity; store OS-specific window positions and integration data separately; ignore or replace them on import; preview additions/overwrites; versioned formats and migrations; conflict handling and backup of existing data.
 
-## 15. Dokumentierter Implementierungsstand
+## 15. Documented Implementation Status
 
-**Wichtig:** Dieser Abschnitt ist ein Snapshot aus dem bisherigen
-Entwicklungsverlauf und muss vor jeder neuen Implementierungsarbeit mit
-dem tatsächlichen Repository abgeglichen werden.
+**Current Implementation snapshot:** verify against the current repository before further implementation. The following was verified on 29 December 2026.
 
 ### 15.1 Repository
 
-Projektpfad: `~/Developer/ShowCue`\
-Hauptbranch: `main`
+Project path: `~/Developer/ShowCue`
+Main branch: `main`
 
-Dokumentierte Struktur:
+Actual relevant structure:
 
-``` text
+```text
 ShowCue/
 ├── .gitignore
+├── AGENTS.md
+├── CONCEPT_PAPER.md
+├── CONTRIBUTING.md
 ├── LICENSE
-├── README.md
+├── PROJECT_HANDBOOK.md
+├── readme.md
 ├── Documentation/
 │   ├── ARCHITECTURE.md
+│   ├── CONTROLLER_API.md
 │   ├── DATA_FORMAT_MARKERS.md
+│   ├── LOCALIZATION.md
+│   ├── MPV_BACKWARD_FEASIBILITY.md
 │   └── OPEN_SOURCE_AND_DEPENDENCIES.md
 ├── Core/
 │   ├── Package.swift
+│   ├── readme.md
 │   ├── Sources/ShowCueCore/
+│   │   ├── ShowCueCore.swift
 │   │   └── Markers/
 │   │       ├── Marker.swift
+│   │       ├── MarkerCollection.swift
 │   │       ├── MarkerDocument.swift
 │   │       ├── MarkerDocumentStore.swift
-│   │       ├── MarkerCollection.swift
-│   │       └── MarkerPlaybackMonitor.swift
-│   └── Tests/ShowCueCoreTests/
+│   │       ├── MarkerPlaybackMonitor.swift
+│   │       └── MarkerPlaybackSettings.swift
+│   └── Tests/ShowCueCoreTests/ShowCueCoreTests.swift
 └── ShowCue.xcworkspace
 ```
 
-Diese Struktur ist vereinfacht und muss bei Übergabe überprüft werden.
+Empty platform/resource directories may exist. Verify structure at each handoff.
 
-### 15.2 Core-Bausteine
+### 15.2 Core Components
 
-Zum letzten dokumentierten Stand vorhanden: - Marker-Datenmodell -
-JSON-Dokumentformat und Validierung - JSON-Speichern und Laden -
-`MarkerCollection` - `MarkerPlaybackMonitor` - `MarkerPlaybackSettings`
-mit getrennten Einstellungen für schnelles Vorwärts- und Rückwärtsspulen
+**Current Implementation:** marker data model, JSON document format and version validation, JSON storage/loading, `MarkerCollection`, `MarkerPlaybackMonitor`, and `MarkerPlaybackSettings`.
 
-`Core/Package.swift` verwendet `.macOS(.v15)`.
+`MarkerPlaybackSettings` still contains `considerMarkersDuringFastForward` and `considerMarkersDuringFastBackward`. Both default to `false` and are unused by the monitor. Under the binding mode model they are obsolete and are recommended for later removal; they are not active governing options.
+
+`Core/Package.swift` uses Swift tools version 6.2 and `.macOS(.v15)`.
 
 ### 15.3 Tests
 
-Zum letzten bestätigten Stand waren **17 Core-Tests erfolgreich**.
-Abgedeckt waren unter anderem: - Zeitformatierung - JSON-Roundtrip und
-Regenerierung von `timeText` - ungültige Formatkennung und Version -
-Speichern und Laden - Marker-Sortierung und Verwaltung - Erkennung von
-Markerüberschreitungen - Seek-Bestätigung vor Pause - Marker-Pause und
-Fortsetzung
+**Tested:** On 29 December 2026, from `Core/`, `swift build` completed successfully and `swift test` executed 17 tests with 0 failures. Coverage includes time formatting, JSON round-trip and `timeText` regeneration, invalid format/version, save/load, sorting/management, basic forward marker crossing, seek-confirmed-before-pause, ignoring updates while paused at a marker, and resume.
 
-Vor jeder Weiterentwicklung `swift test` erneut ausführen. Neue
-Funktionen benötigen passende Tests. Die Zahl 17 ist kein aktueller
-Testnachweis, wenn seitdem Code geändert wurde.
+No tests cover minimum marker constraints, new-marker correction/rejection, backward detection, multi-marker crossing selection and correction, mode-aware navigation, keyboard handling, command interruption, cancellation, or stale confirmations. The count and result are historical snapshots and must be rechecked after code changes.
 
-### 15.4 Noch nicht als implementiert bestätigt
+### 15.4 Not Implemented or Not Confirmed
 
-Zum dokumentierten Stand waren insbesondere noch nicht fertig: - native
-macOS-Anwendung und Video-Fenster - Controller-Fenster - ShowCue
-Playback Interface - mpv Adapter und libmpv-Integration -
-Rendering-Prototyp - Hardware-Decoding-Integration - Timeline und
-Thumbnail-Erzeugung - Marker-Editor - Theme-Engine und CSS-Parser -
-Import-/Export-Archiv - Wiedergabepositionsspeicherung -
-Bildschirmschoner-Integration - Marker-Skip-Funktion - Markertypen und
-versionierte Migration - positionsbasierte Sprechernotiz-Ermittlung -
-Notizansicht im Controller und optionalem separatem Fenster
+**Current Implementation:** no native macOS application shell or video window; no WKWebView Controller host or HTML/CSS/TypeScript UI; no Playback Interface implementation; no mpv adapter or libmpv integration; no rendering prototype or hardware decoding integration; no Controller API; no localization; no timeline/thumbnail generation; no marker editor; no theme system; no import/export archive; no resume-position storage; no screen-saver integration; no Marker-Skip; no marker types or versioned migration; no note resolution or note view; no new binding marker rules or directional crossing behavior; no keyboard commands or command interruption.
 
-## 16. Entwicklungsumgebung und Arbeitsweise
+## 16. Development Environment and Workflow
 
-### 16.1 Umgebung (dokumentierter Snapshot)
+### 16.1 Environment Snapshot
 
--   Entwicklungsbenutzer: `spr`
--   Projekt: `/Users/spr/Developer/ShowCue`
--   Xcode: `/Applications/Xcode.app`
--   Xcode 26.3
--   Swift 6.2.4
--   macOS SDK 26.2
--   Git 2.50.1
--   Apple Silicon
+- Development user: `spr`.
+- Project: `/Users/spr/Developer/ShowCue`.
+- Xcode: `/Applications/Xcode.app`, Xcode 26.3.
+- Swift 6.2.4; macOS SDK 26.2; Git 2.50.1; Apple Silicon.
 
-Ein normaler Entwicklungsbenutzer `spr` und ein separater Admin-Benutzer
-`admin.user` sind vorgesehen. `spr` ist absichtlich nicht in sudoers
-eingetragen. Diese Trennung soll beibehalten werden; administrative
-Arbeiten erfolgen über den Admin-Account.
+A normal development user `spr` and separate admin user `admin.user` are intended. `spr` is deliberately not in sudoers; administrative work uses the admin account.
 
-### 16.2 Bevorzugter Workflow
+### 16.2 Preferred Workflow
 
--   Terminal für Verzeichnisstruktur, Dokumentation, Git,
-    Swift-Package-Builds und Tests.
--   Xcode für Swift-Code, Navigation und Debugging.
--   Änderungen in kleinen, nachvollziehbaren Schritten.
--   Nach jedem abgeschlossenen Schritt Build und Tests ausführen.
--   Erst nach erfolgreicher Prüfung committen.
--   Keine unklaren Änderungen an Abhängigkeiten oder
-    Build-Konfigurationen.
--   Nicht behaupten, etwas sei gebaut/getestet, ohne den entsprechenden
-    Befehl tatsächlich ausgeführt und dessen Ergebnis geprüft zu haben.
+- Terminal for directory structure, documentation, SwiftPM builds, and tests.
+- Xcode for Swift code, navigation, debugging.
+- Small, traceable steps.
+- Build and test after each completed step.
+- Commit only after verification and explicit user approval.
+- No unclear dependency or build configuration changes.
+- Never claim build/test success without executing and verifying the command.
 
-Core-Kommandos:
+Core commands, verified from the `Core/` directory:
 
-``` bash
-cd ~/Developer/ShowCue/Core
+```bash
+cd Core
 swift build
 swift test
 ```
 
-Git-Status:
+From the repository root, `swift test` is not the verified package command. There is no lint, format, or typecheck script configured. Do not invent one.
 
-``` bash
-cd ~/Developer/ShowCue
-git status
-```
+### 16.3 Git and Commit History
 
-### 16.3 Git- und Commit-Historie (bekannter Ausschnitt)
+Historical notes only: repository initialized on `main`; commit `100e315` (`Implement marker data model and JSON storage`); commit `2cdea0c` (`Add GNU GPL-3.0-or-later license`). Other commits are not fully documented here. A clean working tree at one earlier time does not imply current status. Verify current Git status and files before changes.
 
--   Git-Repository initialisiert, Branch `main`.
--   Commit `100e315`: `Implement marker data model and JSON storage`.
--   Commit `2cdea0c`: `Add GNU GPL-3.0-or-later license`.
--   Weitere Commits für README und Marker-Playback-Funktionen wurden im
-    Verlauf erwähnt; ihre Hashes sind hier nicht vollständig
-    dokumentiert.
--   Ein sauberer Working Tree wurde nach einem früheren Commit gemeldet;
-    daraus darf kein aktueller sauberer Status abgeleitet werden.
+## 17. Recommended Next Work
 
-Vor Änderungen immer `git status`, `git log -5 --oneline` und die
-tatsächliche Dateistruktur prüfen.
+This is a **Technical Proposal** sequence, subject to repository review and approval.
 
-## 17. Nächste empfohlene Arbeitsschritte
+1. **Documentation reconciliation:** keep English project docs, architecture, API/localization proposals, and implementation status aligned.
+2. **Core marker rules and crossing reliability:** implement and test constraints for new/modified marker data, correction/rejection, directional crossing, corrective positioning, symmetric handling, and legacy-document policy after that decision is made.
+3. **Interruption and async command design:** define operation identity, invalidation, stale confirmations, cancellation, and timeout behavior.
+4. **Playback architecture:** design an engine-neutral abstraction if approved; evaluate whether a separate Playback Interface is useful and where it belongs.
+5. **mpv reverse-playback feasibility spike:** test documented risk areas before committing to continuous reverse playback.
+6. **mpv adapter and robustness:** initialize/configure libmpv, open/close media, asynchronous commands/properties/events, confirmation mapping, errors, cancellation, media changes.
+7. **Controller API design:** finalize contract and local WKWebView bridge within approved boundary constraints.
+8. **Rendering prototype:** test macOS 15.7.7 and macOS 27; playback, resizing, fullscreen, monitor changes, hardware decoding, stability.
+9. **Native app shell and controller:** video window, WKWebView host, basic controls, window/monitor management.
+10. **Localization-ready Controller UI:** implement JSON catalog system and English catalog before additional languages.
+11. **Timeline and marker tools:** load/save markers, connect marker monitoring to confirmed events, timeline, thumbnails, editor.
+12. **Themes and remaining features:** after theme architecture is decided; marker types/notes/migrations; portable archives.
 
-Die folgende Reihenfolge ist eine Empfehlung, keine bereits erfolgte
-Umsetzung.
+Sequence may change after repository review and feasibility findings.
 
-### Priorität 1 -- Repository- und Dokumentationsabgleich
+## 18. Open Decisions and Risks
 
--   aktuellen Git-Status, letzte Commits und Dateien prüfen
--   `Documentation/ARCHITECTURE.md`, `DATA_FORMAT_MARKERS.md` und
-    `OPEN_SOURCE_AND_DEPENDENCIES.md` gegen dieses Handbuch abgleichen
--   dokumentierten Core-Stand durch Build und Tests bestätigen
+- mpv/libmpv reverse-playback feasibility, achievable speeds, marker latency/crossing reliability, corrective accuracy, audio and hardware-decoding limits.
+- Exact playback integration architecture and adapter placement.
+- Whether a separate Playback Interface exists; its boundaries, type design, packaging, responsibilities.
+- Final Controller API versioning, schemas, events, state synchronization, correlation, errors, transport, cancellation lifecycle.
+- Network transport, remote server architecture, authentication, pairing, encryption, remote-access policy. No network server currently exists; this is scope, not a binding prohibition.
+- Exact WKWebView bridge/security implementation.
+- Localization catalog schema, key organization, interpolation/plural conventions, web directory placement.
+- Marker auto-correction algorithm, deterministic tie-breaking, settings persistence and validation above hard floors.
+- Legacy marker document handling and whether format version changes; equal timestamps in legacy data.
+- Exact direct-navigation boundary behavior; marker-aware navigation with no target marker; fallback if reverse modes deferred.
+- Asynchronous cancellation/timeouts/duplicate confirmations and session coordination.
+- Marker-Skip feature retention, scope, workflow, indication, shortcuts.
+- Theme architecture across WKWebView and native UI.
+- Final macOS rendering backend; exact mpv/FFmpeg/libplacebo versions and build options; full transitive license review.
+- Subtitle/libass support; network playback; cross-platform video identity; external marker import formats; thumbnail cache; SVG safety; fullscreen/Spaces behavior; Linux UI/system integration.
 
-### Priorität 2 -- Markermodell und Sprechernotizen spezifizieren
+## 19. Collaboration Rules for a New Chat
 
--   Datenfelder für Markertyp und Notiz festlegen
--   Migration von Marker-Dokumentversion 1 auf neue Version
-    spezifizieren
--   alte Marker als Pause-Marker migrieren
--   Gleichzeitigkeit mehrerer Notizmarker fachlich definieren
--   Positionsabfrage für aktuellen und nächsten Hinweis spezifizieren
--   Tests für manuelle Sprünge, normalen Fortschritt und Marker ohne
-    Notiz ergänzen
+At the start of a session: read this handbook and the concept paper; check current repository when code work is involved; distinguish decision, implementation, test, proposal, and plan; do not re-ask documented decisions; ask targeted questions instead of guessing; make small changes; execute builds/tests after implementation; update handbook and related docs when decisions/status change; report current state, open items, and next step.
 
-### Priorität 3 -- Playback Interface
+A new chat can continue conceptual work from this document. Reliable code work also requires the current repository; documentation alone does not prove current files or Git state.
 
-Engine-neutrale Schnittstelle entwerfen für: - Medium öffnen und
-schließen - Play / Pause / Stop - Seek - Position und Dauer -
-Wiedergabegeschwindigkeit und Status - Fehlerzustände - asynchrone
-Ereignisse und Bestätigungen
+## 20. Summary
 
-Keine mpv-spezifischen Typen in den plattformunabhängigen Core
-durchreichen.
+ShowCue is a native, professional slideshow-based multimedia player. Native Core owns playback application logic; playback technology direction is mpv/libmpv with FFmpeg. Video output and Controller UI are separate. The Controller UI uses HTML, CSS, and TypeScript in Apple's WKWebView and communicates only through a clearly defined, transport-flexible Controller API. English is the initial, reference, and fallback language; Controller UI localization uses per-language JSON catalogs with stable keys. Remote control is a possible future extension, not a committed v1 feature. A separate Playback Interface is a proposed architecture option until explicitly approved.
 
-### Priorität 4 -- mpv Adapter und Fehlerrobustheit
+Time-based markers control pauses; note markers and Markdown speaker notes are planned. Theme support remains to be designed across WKWebView and native surfaces.
 
--   libmpv initialisieren und konfigurieren
--   Medien öffnen und schließen
--   Kommandos ausführen
--   Eigenschaften und Ereignisse asynchron auslesen
--   Seek-/Pause-Bestätigungen eindeutig zuordnen
--   Timeout, Fehler, Abbruch und Medienwechsel behandeln
--   MarkerPlaybackMonitor anbinden
+The first platform is macOS 15+ on Apple Silicon; Linux is next, Windows optional. The Core currently contains basic marker models, JSON storage, collection, and a forward-only monitor. It does not yet enforce the new marker constraints or directional crossing, and it has no speed-mode, command-interruption, or stale-cancellation support. Controller API, WKWebView UI, localization, mpv integration, and rendering are not implemented.
 
-### Priorität 5 -- Rendering-Prototyp
-
--   Optionen auf macOS 15.7.7 testen
--   auf macOS 27 gegenprüfen
--   Vollbild, Größenänderung, Monitorwechsel und Hardware-Decoding
-    testen
--   erst anhand der Ergebnisse initiales Backend wählen
-
-### Priorität 6 -- Native Oberfläche
-
--   Video-Fenster und Statusindikator
--   Controller-Fenster
--   grundlegende Mediensteuerung
--   Fenster- und Monitorverwaltung
-
-### Priorität 7 -- Timeline und Markerwerkzeuge
-
--   Markerdateien pro Video laden und speichern
--   Markerüberwachung mit bestätigten Wiedergabeereignissen verbinden
--   Timeline und Markeranzeige
--   Thumbnail-Erzeugung und Cache-Konzept
--   Marker-Editor
-
-Die genaue Priorisierung kann sich nach dem Repository-Abgleich ändern.
-
-## 18. Offene Entscheidungen und Risiken
-
-1.  Endgültiges macOS-Rendering-Backend für libmpv.
-2.  Exakte mpv-, FFmpeg- und libplacebo-Versionen sowie Build-Optionen.
-3.  Vollständige Lizenzprüfung transitiver Abhängigkeiten.
-4.  Untertitel-Unterstützung und libass.
-5.  Netzwerk-Wiedergabe.
-6.  Plattformübergreifende Videoidentifikation.
-7.  Externe Marker-Importformate.
-8.  Thumbnail-Cache und Speicherverwaltung.
-9.  SVG-Rendering und Sicherheits-/Kompatibilitätsgrenzen.
-10. Vollbild- und Spaces-Verhalten mit separatem Controller.
-11. Fehler- und Timeout-Strategie für asynchrone mpv-Ereignisse.
-12. Linux-Technologie für UI und Systemintegration.
-13. Exakte CSS-Teilmenge, Selektorregeln und Fehlerbehandlung.
-14. Exakte Feldstruktur und Migration für Hinweis-Marker und Notizen.
-15. Tie-Break-Regel für mehrere Notizmarker mit identischer
-    Zeitposition.
-16. Portable Videoidentität und Konfliktverhalten beim Import.
-
-## 19. Regeln für die Zusammenarbeit mit einem neuen Chat
-
-Zu Beginn einer neuen Arbeitssitzung: 1. Dieses Handbuch und das Concept
-Paper als Projektquellen lesen. 2. Aktuellen Repository-Stand prüfen,
-wenn Codearbeit ansteht. 3. Zwischen Entscheidung, Implementierung, Test
-und Planung unterscheiden. 4. Keine bereits bekannten
-Projektentscheidungen erneut abfragen, sofern sie dokumentiert sind. 5.
-Bei fehlenden Informationen eine gezielte Frage stellen statt eine
-Annahme als Fakt auszugeben. 6. Änderungen klein und schrittweise
-umsetzen. 7. Nach jeder Implementierung Build und Tests ausführen. 8.
-Nach fachlichen oder technischen Änderungen dieses Handbuch und
-gegebenenfalls das Concept Paper aktualisieren. 9. Bei jeder Übergabe
-den aktuellen Stand, offene Punkte und den nächsten konkreten Schritt
-ergänzen.
-
-Ein neuer Chat kann auf Basis dieses Dokuments die konzeptionelle Arbeit
-fortsetzen. Für lückenlose Codearbeit ist zusätzlich das aktuelle
-Repository erforderlich; ein Dokument allein beweist weder den
-gegenwärtigen Dateistand noch den aktuellen Git-Status.
-
-## 20. Kurzüberblick
-
-ShowCue ist ein nativer, professioneller Slideshow-basierter
-Multimedia-Player. Videoausgabe und Controller sind getrennt.
-Zeitbasierte Marker steuern Pausen; Hinweis-Marker und
-Markdown-Sprechernotizen unterstützen die Präsentation. Themes sollen
-native Oberflächen über eine eigene Engine gestalten; CSS dient dabei
-nur als eingeschränktes Designformat, nicht als HTML-UI.
-
-Die erste Plattform ist macOS 15+ auf Apple Silicon. Linux folgt als
-nächste große Plattformstufe. Swift bildet die Grundlage; mpv/libmpv und
-FFmpeg sind als Wiedergabetechnologien vorgesehen. Renderer und konkrete
-Build-Konfiguration sind noch zu validieren.
-
-Der Core enthält bereits Marker-Modelle, JSON-Speicherung,
-Marker-Verwaltung und einen Playback-Monitor. Der nächste größere
-Entwicklungsschritt führt vom Core zu einer engine-neutralen
-Playback-Schnittstelle, danach zu mpv-Integration und einem praktisch
-validierten Rendering-Prototyp.
-
-**Zentraler Architekturgrundsatz:** ShowCue darf nicht untrennbar an
-mpv, ein bestimmtes Rendering-Backend oder eine einzelne Plattform
-gekoppelt werden. Core, Wiedergabe-Engine, Rendering und native
-Plattformoberfläche bleiben klar getrennt.
+**Central architectural principle:** ShowCue must not become inseparably coupled to mpv, a particular rendering backend, or one platform. Controller UI, Controller API, native application logic, playback integration, rendering, and platform integration remain clearly separated.

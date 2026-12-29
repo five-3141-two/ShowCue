@@ -1,172 +1,107 @@
-# ShowCue -- Concept Paper
+# ShowCue — Concept Paper
 
-**Produktbeschreibung:** Professional Slideshow-Based Multimedia Player\
-**Dokumenttyp:** Projektvorstellung und konzeptioneller Überblick\
-**Stand:** 17. Dezember 2026
+**Product description:** Professional Slideshow-Based Multimedia Player
+**Document type:** Project introduction and conceptual overview
+**Status:** 29 December 2026
 
-## 1. Was ist ShowCue?
+## 1. What Is ShowCue?
 
-ShowCue ist ein eigenständiger, professioneller Multimedia-Player für
-Präsentationen und vergleichbare Abläufe, bei denen Videos gezielt
-gesteuert und durch zeitbasierte Hinweise begleitet werden.
+ShowCue is an independent, professional multimedia player for presentations and similar workflows in which videos are deliberately controlled and accompanied by time-based cues.
 
-Im Mittelpunkt steht nicht das passive Abspielen eines Videos, sondern
-die kontrollierte Durchführung einer Präsentation: Bestimmte Stellen
-können die Wiedergabe anhalten, andere zeigen Sprechernotizen an,
-während das Video weiterläuft.
+The focus is not passive video playback but the controlled delivery of a presentation: defined positions can pause playback, while other markers display speaker notes without interrupting the video.
 
-ShowCue soll eine klare, reduzierte Oberfläche bieten und die
-eigentliche Videodarstellung von der Bedienung trennen.
+ShowCue will provide a clear, reduced interface and separate video presentation from control.
 
-## 2. Das Bedienkonzept
+## 2. Control Concept
 
-ShowCue besteht im Kern aus zwei getrennten Fenstern:
+ShowCue consists primarily of two separate windows:
 
--   **Video-Fenster:** zeigt das Videobild und einen minimalistischen
-    Statusindikator. Videoausgabe und Rendering bleiben native
-    Anwendungskomponenten.
--   **Controller-Fenster:** bietet Mediensteuerung, Marker-Navigation,
-    Zeitinformationen und eine visuelle Timeline. Die Controller-UI wird
-    mit HTML, CSS und TypeScript in einer nativen System-WebView
-    dargestellt.
+- **Video window:** shows the video and a minimalist status indicator. Video output and rendering remain native application components.
+- **Controller window:** provides media control, marker navigation, time information, and a visual timeline. The Controller UI is implemented with HTML, CSS, and TypeScript inside Apple's WKWebView.
 
-ShowCue bleibt eine native Desktop-Anwendung und ist keine reine
-Web-Anwendung. Die Webtechnologie wird gezielt für die Controller-UI
-eingesetzt.
+ShowCue remains a native desktop application, not a pure web application. Web technology is used specifically for the Controller UI. No custom or bundled browser engine is intended.
 
-Beide Fenster können unabhängig positioniert werden. Dadurch lässt sich
-ShowCue sowohl mit mehreren Monitoren -- beispielsweise Video auf dem
-Präsentationsbildschirm und Controller auf dem Arbeitsmonitor -- als
-auch an einem einzelnen Monitor einsetzen.
+Both windows can be positioned independently, supporting multi-monitor use—for example video on a presentation display and controller on an operator monitor—as well as single-monitor use.
 
-Das Video-Fenster bleibt bewusst frei von einer dauerhaft sichtbaren
-klassischen Bedienleiste.
+The video window intentionally has no permanently visible conventional control bar.
 
-## 3. Marker als zentrales Arbeitsmittel
+## 3. Markers as the Central Working Tool
 
-Marker legen fest, an welchen Zeitpositionen besondere Aktionen
-erfolgen.
+Markers define time positions where special actions occur.
 
-ShowCue unterscheidet zwei grundlegende Markertypen:
+ShowCue distinguishes two fundamental marker types:
 
--   **Pause-Marker:** Die Wiedergabe hält an der markierten Stelle an.
--   **Hinweis-Marker:** Eine Sprechernotiz wird angezeigt; die
-    Wiedergabe läuft weiter.
+- **Pause marker:** pauses playback at the marked position.
+- **Hint marker:** displays a speaker note while playback continues.
 
-Beide Markertypen können eine Notiz enthalten. Sprechernotizen werden
-als Markdown gespeichert und in einer strukturierten Ansicht mit Titel,
-Zeitmarke, Überschrift und formatierten Details dargestellt.
+Both types may contain a note. Speaker notes are stored as Markdown and displayed in a structured view with title, timestamp, heading, and formatted details.
 
-Die Notizanzeige orientiert sich immer an der aktuellen Position in der
-Timeline. Bei normaler Wiedergabe wird der aktuelle Hinweis grün
-gekennzeichnet. Nach manuellem Positionieren wird der letzte zur
-Zielposition passende Hinweis orange markiert. Eine Vorschau zeigt den
-nächsten Hinweis.
+The note display follows the current timeline position. During normal playback the current hint is marked green. After manual positioning, the last hint matching the target position is marked orange. A preview shows the next hint. This keeps visible which hint belongs to the current flow even after moving forward or backward in the timeline.
 
-Damit bleibt sichtbar, welcher Hinweis zum aktuellen Ablauf gehört, auch
-wenn in der Timeline vor- oder zurückgesprungen wurde.
+The marker model is still under development. Valid newly created or modified marker data must respect a minimum position of `1,000 ms` and a minimum distance of `500 ms`; both limits apply in Core and can only be configured upward. New markers that are too close are corrected automatically where possible, existing markers are never silently moved, and impossible placements are rejected with a meaningful reason. Handling of legacy marker documents that violate the new rules remains open.
 
-## 4. Timeline und Navigation
+## 4. Timeline and Navigation
 
-Eine Thumbnail-Timeline soll den zeitlichen Verlauf des Videos sichtbar
-machen. Sie zeigt die aktuelle Position und die gesetzten Marker. Die
-Vorschaubilder werden in konfigurierbaren Zeitabständen erzeugt.
+A thumbnail timeline will show the temporal progression of the video, including current position and markers. Thumbnails are generated at configurable intervals.
 
-Zusätzlich ist ein Marker-Manager vorgesehen, mit dem Marker unabhängig
-von der Wiedergabe angelegt, verschoben, gelöscht und später auch
-importiert werden können.
+A marker manager is intended to create, move, delete, and later import markers independently of playback.
 
-Eine optionale Marker-Skip-Funktion soll es ermöglichen, eine
-festgelegte Anzahl der nächsten Marker zu überspringen, ohne die
-Markerstruktur zu verändern.
+Navigation supports distinct modes:
 
-## 5. Anpassbarkeit durch Themes
+- Direct marker navigation jumps to the next or previous markers—up to three in either direction—and pauses at the destination by default.
+- Ordinary Fast Forward and Fast Backward use fixed speeds and ignore markers completely.
+- Marker-aware Fast Navigation plays continuously through the media at 2x, 4x, or 8x until the next marker in the playback direction is reached, then pauses. Backward variants are intended subject to technical feasibility.
 
-Die Oberfläche soll weitgehend anpassbar sein: Symbole, Farben,
-Beschriftungen, Größen, Sichtbarkeit und Anordnung der Bedienelemente
-sowie Status- und Hinweisanzeigen.
+When several markers are crossed between position reports, the first marker encountered in playback direction is selected and playback is corrected to it before or as part of pausing. Later markers remain detectable after resuming. A new user command interrupts active marker navigation and invalidates pending actions from the previous operation. The authoritative keyboard table is maintained in [PROJECT_HANDBOOK.md](PROJECT_HANDBOOK.md).
 
-Themes sollen extern bearbeitbar und ohne Neukompilierung austauschbar
-sein. CSS gestaltet die WebView-basierte Controller-UI; Themes können
-CSS-Variablen, definierte Komponentenstile und Assets verwenden. Die
-Videoausgabe, der Core und die Wiedergabesteuerung bleiben nativ.
+The former optional Marker-Skip idea remains a separate, open-scoped feature; its old keyboard defaults are superseded and no replacement shortcuts are assigned.
 
-## 6. Plattformen und technische Grundlage
+## 5. Customization Through Themes
 
-Die Entwicklung beginnt mit macOS 15 und neuer auf
-Apple-Silicon-Systemen. Intel-Macs sind nicht vorgesehen. Linux ist die
-nächste große Plattformstufe; Windows kann später evaluiert werden.
+The interface should be extensively customizable: symbols, colors, labels, sizes, visibility, arrangement of controls, and status and hint displays.
 
-Der native Anwendungskern und die macOS-Integration werden zunächst in
-Swift entwickelt. Die Controller-Oberfläche wird mit TypeScript, HTML
-und CSS umgesetzt und auf macOS in WKWebView gehostet. Für die
-Medienwiedergabe sind mpv/libmpv und FFmpeg vorgesehen. Die endgültige
-Rendering-Lösung für macOS wird erst nach praktischen Prototyp- und
-Kompatibilitätstests festgelegt.
+Themes should be externally editable and exchangeable without recompilation. CSS styles the WKWebView-based Controller UI; themes may use CSS variables, defined component styles, and assets. Video output, Core, and playback control remain native.
 
-Ein wesentliches Architekturziel ist die Trennung von Controller-UI,
-Controller API, plattformunabhängiger Anwendungslogik,
-Wiedergabe-Engine, Rendering und nativer Plattformintegration. Die
-Controller API wird so gestaltet, dass die lokale WebView ein Client
-ist und später prinzipiell auch externe Clients dieselbe Schnittstelle
-verwenden könnten.
+How themes apply consistently to native surfaces alongside the WKWebView Controller UI remains an open design decision.
 
-Die gleiche Controller-Oberfläche könnte zu einem späteren Zeitpunkt
-auch in einem Browser auf einem iPad, Tablet oder Smartphone laufen.
-ShowCue Core, Wiedergabe und Rendering würden dabei weiterhin auf dem
-Mac ausgeführt; das externe Gerät wäre lediglich ein zusätzlicher
-Controller-Client über das Netzwerk. Diese Fernsteuerung ist eine
-offengehaltene Erweiterungsmöglichkeit und noch keine zugesagte Funktion
-der ersten Version. Eine Umsetzung würde eine abgesicherte,
-authentifizierte Netzwerk-API mit expliziter Freigabe erfordern. Auch die
-lokale WebView-Kommunikation soll auf die benötigten Funktionen begrenzt
-bleiben; Eingaben werden an der nativen Schnittstelle validiert.
+## 6. Platforms and Technical Foundation
 
-Für spätere Plattformen werden native WebView-Hosts benötigt. Linux
-bleibt die nächste mögliche Plattformstufe; die konkrete WebView- und
-Systemintegration ist dort noch festzulegen. Windows kann später
-evaluiert werden. ShowCue soll keine eigene Browser-Engine mitliefern.
+Development starts with macOS 15 and later on Apple Silicon systems. Intel Macs are not planned. Linux is the next major platform stage; Windows may be evaluated later.
+
+The native application Core and macOS integration are developed in Swift. The Controller UI uses TypeScript, HTML, and CSS and is hosted in WKWebView on macOS.
+
+mpv/libmpv together with FFmpeg is the established intended playback technology direction. The precise integration architecture and rendering solution will be determined through prototypes and compatibility tests. Continuous reverse playback is not assumed to be reliable; mpv documents significant limitations, and no ShowCue-specific feasibility test has been performed yet.
+
+An essential architectural goal is the separation of Controller UI, Controller API, native Core and playback application logic, playback integration, rendering, and native platform integration. The Controller UI communicates through the Controller API and must not access internal Swift or mpv implementation details directly. The API is designed to preserve future transport flexibility; the local WKWebView is a client.
+
+A separately named Playback Interface may be considered as a proposed architecture component, but its structure, location, and responsibilities are not yet approved.
+
+The same Controller UI could later run in a browser on an iPad, tablet, or phone. ShowCue Core, playback, and rendering would continue on the Mac, with the external device as an additional Controller client. This remote control is a possible future extension, not a committed feature of the first version. Network transport, server architecture, authentication, pairing, encryption, and remote-access policy remain open decisions; none of these mechanisms is committed or prohibited in principle.
+
+Future platforms will need native WebView hosts. Linux is the next possible platform stage; concrete WebView and system integration remain to be chosen. Windows may be evaluated later. ShowCue will not ship its own browser engine.
+
+Localization is prepared from the beginning: English is the initial, reference, and fallback language; Controller UI text uses stable translation keys in per-language JSON catalogs; missing entries fall back to English; interpolation, pluralization, and separate locale formatting are supported. Core and Controller API use stable identifiers rather than display strings. See [Documentation/LOCALIZATION.md](Documentation/LOCALIZATION.md) for the proposal.
 
 ## 7. Open Source
 
-ShowCue wird unter **GNU GPL-3.0-or-later** veröffentlicht. Der
-Quellcode soll öffentlich zugänglich sein. Forks, Verbesserungen und
-Weiterentwicklungen sind ausdrücklich willkommen. Es werden keine
-Lizenzgebühren für ShowCue erhoben.
+ShowCue is released under **GNU GPL-3.0-or-later**. Source code is publicly available. Forks, improvements, and further development are explicitly welcome. No license fees are charged for ShowCue.
 
-Auch die eingebundenen Bibliotheken müssen Open Source und mit der
-Projektlizenz vereinbar sein. Build-Konfigurationen, Quellstände und
-Lizenzhinweise sollen nachvollziehbar dokumentiert werden.
+Bundled libraries must also be open source and compatible with the project license. Build configurations, source revisions, and license notices must be documented reproducibly.
 
-## 8. Entwicklungsstand
+## 8. Development Status
 
-ShowCue befindet sich in einer frühen Entwicklungsphase. Die
-grundlegende Produktidee, Plattformstrategie, Lizenzierung und
-wesentliche Marker-Regeln sind festgelegt.
+ShowCue is in an early development phase. The product idea, platform strategy, licensing, and binding marker constraints are established. Controller UI technology, localization architecture, playback modes, and navigation keyboard assignments are also established. Remaining technical and product-design choices are documented in the handbook.
 
-Ein plattformunabhängiger Swift Core enthält bereits
-Marker-Datenmodelle, JSON-Speicherung, Marker-Verwaltung und einen
-ersten Playback-Monitor. Zum letzten bestätigten Stand waren 17
-Core-Tests erfolgreich.
+A platform-independent Swift Core already contains marker data models, JSON storage, marker management, settings, and an initial forward-only playback monitor. At the last verified snapshot, 17 Core tests passed. The binding minimum-position/distance rules, directional crossing reliability, command interruption, and the full marker playback behavior are not yet implemented.
 
-Die native Anwendungshülle, die WebView-Integration, die
-TypeScript-Controller-UI, die Controller API, die eigentliche
-mpv-Integration, das Rendering, die Timeline, der Marker-Editor und die
-Theme-Integration sind noch nicht als fertig implementiert bestätigt. Die nächsten Schritte
-konzentrieren sich auf den Abgleich und Ausbau des Core, die
-Playback-Schnittstelle, die mpv-Anbindung und einen Rendering-Prototyp.
+The native application shell, WKWebView integration, TypeScript Controller UI, Controller API, mpv integration, rendering, timeline, marker editor, localization implementation, and theme integration are not implemented. Next work focuses on documentation reconciliation, Core marker rules and crossing behavior, interruption design, playback architecture, the mpv reverse-playback feasibility spike, and subsequent application integration.
 
-## 9. Projektprinzip
+## 9. Project Principle
 
-ShowCue soll ein verlässliches und anpassbares Präsentationswerkzeug
-werden, dessen Bedienung einfach bleibt und dessen technische
-Architektur langfristig erweiterbar ist.
+ShowCue should become a reliable and adaptable presentation tool whose operation remains simple and whose technical architecture remains extensible in the long term.
 
 **Play. Navigate. Control. Your Show.**
 
-------------------------------------------------------------------------
+---
 
-*Dieses Concept Paper ist bewusst eine kompakte Einführung. Technische
-Einzelheiten, verbindliche Detailregeln, offene Fragen und der
-fortlaufend zu aktualisierende Implementierungsstand sind im separaten
-Dokument „ShowCue -- Zentrales Projekthandbuch" festgehalten.*
+*This Concept Paper is intentionally a compact introduction. Technical details, binding rules, open questions, and implementation status are maintained in [PROJECT_HANDBOOK.md](PROJECT_HANDBOOK.md).*
